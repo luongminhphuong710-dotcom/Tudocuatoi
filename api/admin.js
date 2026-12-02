@@ -1,5 +1,5 @@
 // Admin: accounts, community switch, post moderation.
-import { json, fail, wrap, body, clean, readJSON, writeJSON, listAll, userPath, publicUser, requireAdmin, getSettings, DEFAULT_SETTINGS } from './_lib.js';
+import { json, fail, wrap, body, clean, readJSON, writeJSON, listAll, userPath, publicUser, requireAdmin, getSettings, DEFAULT_SETTINGS, resetReqPath, makeResetLink } from './_lib.js';
 import { allPosts } from './posts.js';
 
 async function allUsers() {
@@ -15,10 +15,16 @@ export const GET = wrap(async request => {
   if (a === 'users') return json({ users: (await allUsers()).map(publicUser) });
   if (a === 'posts') return json({ posts: (await allPosts()).filter(p => p.status !== 'removed') });
   if (a === 'settings') return json({ settings: await getSettings() });
-  const [us, ps, s] = await Promise.all([allUsers(), allPosts(), getSettings()]);
+  if (a === 'resets') {
+    const blobs = await listAll('resets/req-', 2000);
+    const rs = (await Promise.all(blobs.map(b => readJSON(b.pathname).catch(() => null)))).filter(Boolean).sort((x, y) => y.at - x.at);
+    return json({ resets: rs });
+  }
+  const [us, ps, s, rb] = await Promise.all([allUsers(), allPosts(), getSettings(), listAll('resets/req-', 2000)]);
+  const rs = (await Promise.all(rb.map(b => readJSON(b.pathname).catch(() => null)))).filter(r => r && r.status === 'open');
   return json({ settings: s, counts: {
     users: us.length, pendingUsers: us.filter(u => u.status === 'pending').length, blocked: us.filter(u => u.status === 'blocked').length,
-    posts: ps.filter(p => p.status !== 'removed').length, pendingPosts: ps.filter(p => p.status === 'pending').length } });
+    posts: ps.filter(p => p.status !== 'removed').length, pendingPosts: ps.filter(p => p.status === 'pending').length, pendingResets: rs.length } });
 });
 
 export const POST = wrap(async request => {
@@ -48,6 +54,19 @@ export const POST = wrap(async request => {
     p.status = b.status; p.note = clean(b.note, 200); p.reviewedBy = me.id; p.reviewedAt = Date.now();
     await writeJSON(`posts/${p.id}.json`, p);
     return json({ post: p });
+  }
+  if (b.a === 'reset-link') {
+    const u = await readJSON(userPath(clean(b.id, 30)));
+    if (!u) return fail('Không tìm thấy tài khoản.', 404);
+    const link = await makeResetLink(request, u, me.id);
+    const req = await readJSON(resetReqPath(u.id));
+    if (req) await writeJSON(resetReqPath(u.id), { ...req, status: 'sent', sentAt: Date.now() });
+    return json({ link, name: u.name, expiresInHours: 48 });
+  }
+  if (b.a === 'reset-dismiss') {
+    const req = await readJSON(resetReqPath(clean(b.id, 30)));
+    if (req) await writeJSON(resetReqPath(req.uid), { ...req, status: 'dismissed' });
+    return json({ ok: true });
   }
   if (b.a === 'settings') {
     const s = await getSettings();

@@ -51,8 +51,8 @@ const SECRET = () => {
 };
 const sign = v => crypto.createHmac('sha256', SECRET()).update(v).digest('base64url');
 const MAX_AGE = 60 * 60 * 24 * 30;
-export function sessionCookie(uid) {
-  const payload = Buffer.from(JSON.stringify({ uid, exp: Date.now() + MAX_AGE * 1000 })).toString('base64url');
+export function sessionCookie(uid, pwv = 0) {
+  const payload = Buffer.from(JSON.stringify({ uid, pwv, exp: Date.now() + MAX_AGE * 1000 })).toString('base64url');
   return `td=${payload}.${sign(payload)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${MAX_AGE}`;
 }
 export const clearCookie = 'td=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0';
@@ -77,7 +77,8 @@ export async function currentUser(request) {
   const s = readSession(request);
   if (!s) return null;
   const u = await readJSON(userPath(s.uid));
-  return u && u.status !== 'deleted' ? u : null;
+  // a password change bumps pwv, which signs out every older session
+  return u && u.status !== 'deleted' && (s.pwv || 0) === (u.pwv || 0) ? u : null;
 }
 /** Returns the user if signed in and approved (or admin), else a Response to send back. */
 export async function requireApproved(request) {
@@ -112,4 +113,15 @@ export function wrap(fn) {
       return fail('Máy chủ đang gặp lỗi, thử lại sau nhé.', 500);
     }
   };
+}
+
+/* ---------- password reset links (made by an admin, sent to the person by chat/Zalo) ---------- */
+export const tokenHash = t => crypto.createHash('sha256').update(String(t)).digest('hex');
+export const resetReqPath = uid => `resets/req-${uid}.json`;
+export const resetTokPath = t => `resets/tok-${tokenHash(t)}.json`;
+export async function makeResetLink(request, u, byId) {
+  const token = crypto.randomBytes(24).toString('base64url');
+  await writeJSON(resetTokPath(token), { uid: u.id, exp: Date.now() + 48 * 3600e3, by: byId, at: Date.now() });
+  const origin = new URL(request.url).origin;
+  return `${origin}/?reset=${token}`;
 }

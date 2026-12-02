@@ -73,6 +73,8 @@ td .email{color:var(--mut);font-size:13px;overflow-wrap:anywhere}
 .gate label{display:grid;gap:4px;font-size:13px;color:var(--mut);margin-bottom:10px}
 .gate input{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px;color:var(--ink)}
 .err{color:var(--bad)}
+.req{background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:12px;display:grid;gap:8px}
+.req .linkbox{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.req .linkbox input{flex:1 1 260px;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px;color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:14px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.toggle span,.toggle span::after,.toast{transition:none}}
@@ -86,6 +88,7 @@ td .email{color:var(--mut);font-size:13px;overflow-wrap:anywhere}
     <button role="tab" data-t="overview" aria-selected="true">Tổng quan</button>
     <button role="tab" data-t="users" aria-selected="false">Tài khoản<b id="nU" hidden></b></button>
     <button role="tab" data-t="posts" aria-selected="false">Bài đăng<b id="nP" hidden></b></button>
+    <button role="tab" data-t="resets" aria-selected="false">Quên mật khẩu<b id="nR" hidden></b></button>
     <button role="tab" data-t="settings" aria-selected="false">Cộng đồng</button>
   </nav>
 </header>
@@ -94,6 +97,9 @@ td .email{color:var(--mut);font-size:13px;overflow-wrap:anywhere}
     <h2>Đăng nhập quản trị</h2>
     <form id="lf"><label>Email<input name="email" type="email" autocomplete="email"></label><label>Mật khẩu<input name="password" type="password" autocomplete="current-password"></label>
       <p class="note err" id="lmsg" role="alert"></p><button class="btn" type="submit">Đăng nhập</button></form>
+    <details style="margin-top:16px"><summary class="note" style="cursor:pointer">Quên mật khẩu quản trị?</summary>
+      <form id="rf" style="margin-top:10px"><label>Email quản trị<input name="email" type="email" autocomplete="email"></label><label>Mã quản trị (trong cài đặt máy chủ)<input name="code" autocomplete="off"></label>
+        <label>Mật khẩu mới (ít nhất 8 ký tự)<input name="password" type="password" autocomplete="new-password"></label><p class="note err" id="rmsg" role="alert"></p><button class="btn" type="submit">Đặt lại và đăng nhập</button></form></details>
   </div>
   <div id="deny" class="gate" hidden><h2>Không có quyền</h2><p>Tài khoản này không phải quản trị viên.</p><a class="btn" href="/">Về app</a></div>
 
@@ -112,6 +118,11 @@ td .email{color:var(--mut);font-size:13px;overflow-wrap:anywhere}
     <div class="row"><div class="seg" id="pf"><button data-f="pending" aria-pressed="true">Chờ duyệt</button><button data-f="approved" aria-pressed="false">Đang bán</button><button data-f="rejected" aria-pressed="false">Đã từ chối</button><button data-f="sold" aria-pressed="false">Đã bán</button><button data-f="all" aria-pressed="false">Tất cả</button></div>
       <input class="search" id="pq" type="search" placeholder="Tìm tên món, người bán" aria-label="Tìm bài đăng"></div>
     <div class="pgrid" id="pl"></div>
+  </section>
+
+  <section id="v-resets" hidden>
+    <p class="note" style="margin-top:0">Người dùng quên mật khẩu sẽ gửi yêu cầu ở đây. Bấm “Tạo link đặt lại”, sao chép link và gửi cho họ qua Zalo hoặc Messenger. Link dùng được một lần, trong 48 giờ.</p>
+    <div id="rl"></div>
   </section>
 
   <section id="v-settings" hidden>
@@ -136,19 +147,26 @@ const fmt=t=>t?new Date(t).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-di
 const ago=t=>{if(!t)return '—';const m=(Date.now()-t)/60000;return m<60?'vừa xong':m<1440?Math.round(m/60)+' giờ trước':Math.round(m/1440)+' ngày trước'};
 const SU={pending:'Chờ duyệt',approved:'Đã duyệt',blocked:'Bị khoá',rejected:'Từ chối'};
 const SP={pending:'Chờ duyệt',approved:'Đang bán',rejected:'Đã từ chối',sold:'Đã bán',removed:'Đã gỡ'};
-const D={me:null,users:[],posts:[],settings:{},uf:'pending',pf:'pending',tab:'overview'};
+const D={me:null,users:[],posts:[],resets:[],links:{},settings:{},uf:'pending',pf:'pending',tab:'overview'};
 
-function show(t){D.tab=t;for(const b of $('#tabs').children)b.setAttribute('aria-selected',b.dataset.t===t);for(const k of['overview','users','posts','settings'])$('#v-'+k).hidden=k!==t;
+function show(t){D.tab=t;for(const b of $('#tabs').children)b.setAttribute('aria-selected',b.dataset.t===t);for(const k of['overview','users','posts','resets','settings'])$('#v-'+k).hidden=k!==t;
   try{history.replaceState(null,'','#'+t)}catch{}render()}
 $('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)show(b.dataset.t)};
-async function load(){const[u,p,s]=await Promise.all([API('/api/admin?a=users'),API('/api/admin?a=posts'),API('/api/admin?a=settings')]);D.users=u.users;D.posts=p.posts;D.settings=s.settings;render()}
+async function load(){const[u,p,s,r]=await Promise.all([API('/api/admin?a=users'),API('/api/admin?a=posts'),API('/api/admin?a=settings'),API('/api/admin?a=resets')]);D.users=u.users;D.posts=p.posts;D.settings=s.settings;D.resets=r.resets;render()}
 function counts(){const pu=D.users.filter(u=>u.status==='pending').length,pp=D.posts.filter(p=>p.status==='pending').length;
-  $('#nU').hidden=!pu;$('#nU').textContent=pu;$('#nP').hidden=!pp;$('#nP').textContent=pp;return{pu,pp}}
-function render(){const{pu,pp}=counts();
+  const pr=D.resets.filter(r=>r.status==='open').length;$('#nR').hidden=!pr;$('#nR').textContent=pr;
+  $('#nU').hidden=!pu;$('#nU').textContent=pu;$('#nP').hidden=!pp;$('#nP').textContent=pp;return{pu,pp,pr}}
+function render(){const{pu,pp,pr}=counts();
   if(D.tab==='overview'){
     $('#stats').innerHTML=[['Tài khoản',D.users.length,0],['Chờ duyệt',pu,pu],['Bài đăng',D.posts.length,0],['Bài chờ duyệt',pp,pp]].map(([l,n,h])=>`<div class="stat${h?' hot':''}"><span>${l}</span><b>${n}</b></div>`).join('')
       +`<div class="stat"><span>Cộng đồng</span><b style="font-size:24px">${D.settings.communityOpen?'Đang mở':'Đang đóng'}</b></div>`;
-    $('#todo').innerHTML=(pu||pp)?`<div class="row">${pu?`<button class="btn" data-go="users">Duyệt ${pu} tài khoản</button>`:''}${pp?`<button class="btn" data-go="posts">Duyệt ${pp} bài đăng</button>`:''}</div>`:'Không có gì đang chờ. Mọi thứ đã được duyệt.';}
+    $('#todo').innerHTML=(pu||pp||pr)?`<div class="row">${pu?`<button class="btn" data-go="users">Duyệt ${pu} tài khoản</button>`:''}${pp?`<button class="btn" data-go="posts">Duyệt ${pp} bài đăng</button>`:''}${pr?`<button class="btn" data-go="resets">${pr} yêu cầu quên mật khẩu</button>`:''}</div>`:'Không có gì đang chờ. Mọi thứ đã được duyệt.';}
+  if(D.tab==='resets'){const RS={open:'Đang chờ',sent:'Đã tạo link',done:'Đã đổi mật khẩu',dismissed:'Đã bỏ qua'};
+    $('#rl').innerHTML=D.resets.length?D.resets.map(r=>`<div class="req"><div class="row" style="justify-content:space-between"><div><b>${esc(r.name)}</b> <span class="note">${esc(r.email)}</span></div><span class="badge b-${r.status==='open'?'pending':r.status==='done'?'approved':'sold'}">${esc(RS[r.status]||r.status)}</span></div>
+      <span class="note">Gửi lúc ${ago(r.at)}${r.contact?' · Liên hệ: '+esc(r.contact):' · Không để lại cách liên hệ'}</span>
+      ${D.links[r.uid]?`<div class="linkbox"><input readonly value="${esc(D.links[r.uid])}" aria-label="Link đặt lại mật khẩu"><button class="btn blue" data-copy="${esc(r.uid)}">Sao chép link</button></div>`:''}
+      ${r.status==='done'?'':`<div class="row"><button class="btn" data-mk="${esc(r.uid)}">${r.status==='sent'?'Tạo link mới':'Tạo link đặt lại'}</button>${r.status==='open'?`<button class="btn ghost" data-dis="${esc(r.uid)}">Bỏ qua</button>`:''}</div>`}</div>`).join('')
+      :'<p class="note">Chưa có yêu cầu nào.</p>'}
   if(D.tab==='users'){const q=$('#uq').value.trim().toLowerCase();
     const list=D.users.filter(u=>D.uf==='all'||(D.uf==='blocked'?['blocked','rejected'].includes(u.status):u.status===D.uf)).filter(u=>!q||(u.name+' '+u.email).toLowerCase().includes(q));
     $('#approveAll').hidden=D.uf!=='pending'||!pu;
@@ -157,7 +175,7 @@ function render(){const{pu,pp}=counts();
       <td><div class="row">${self?'<span class="note">Bạn</span>':
         (u.status==='pending'?`<button class="btn" data-u="${esc(u.id)}" data-s="approved">Duyệt</button><button class="btn danger" data-u="${esc(u.id)}" data-s="rejected">Từ chối</button>`:
          u.status==='approved'?`<button class="btn danger" data-u="${esc(u.id)}" data-s="blocked">Khoá</button>`:`<button class="btn ghost" data-u="${esc(u.id)}" data-s="approved">Mở lại</button>`)
-        +(u.status==='approved'?`<button class="btn ghost" data-u="${esc(u.id)}" data-r="${u.role==='admin'?'user':'admin'}">${u.role==='admin'?'Bỏ quyền quản trị':'Cho làm quản trị'}</button>`:'')}</div></td></tr>`}).join('')
+        +(u.status==='approved'?`<button class="btn ghost" data-u="${esc(u.id)}" data-r="${u.role==='admin'?'user':'admin'}">${u.role==='admin'?'Bỏ quyền quản trị':'Cho làm quản trị'}</button><button class="btn ghost" data-mk="${esc(u.id)}">Link đặt lại mật khẩu</button>`:'')}</div>${D.links[u.id]?`<div class="req" style="margin:8px 0 0;padding:8px"><div class="linkbox"><input readonly value="${esc(D.links[u.id])}" aria-label="Link đặt lại mật khẩu"><button class="btn blue" data-copy="${esc(u.id)}">Sao chép</button></div></div>`:''}</td></tr>`}).join('')
       :`<tr><td colspan="5" class="note">${D.uf==='pending'?'Không có tài khoản nào đang chờ duyệt.':'Không có tài khoản nào.'}</td></tr>`}
   if(D.tab==='posts'){const q=$('#pq').value.trim().toLowerCase();
     const list=D.posts.filter(p=>D.pf==='all'||p.status===D.pf).filter(p=>!q||[p.title,p.authorName,p.desc].join(' ').toLowerCase().includes(q));
@@ -178,6 +196,12 @@ seg($('#uf'),'uf');seg($('#pf'),'pf');$('#uq').oninput=render;$('#pq').oninput=r
 $('#ut').onclick=async e=>{const b=e.target.closest('[data-u]');if(!b)return;b.disabled=true;
   try{const d=await post({a:'user',id:b.dataset.u,...(b.dataset.s?{status:b.dataset.s}:{role:b.dataset.r})});D.users=D.users.map(u=>u.id===d.user.id?d.user:u);
     toast(b.dataset.s==='approved'?'Đã duyệt '+d.user.name:b.dataset.s==='blocked'?'Đã khoá '+d.user.name:b.dataset.s==='rejected'?'Đã từ chối':'Đã đổi quyền');render()}catch(err){toast(err.message);b.disabled=false}};
+async function mkLink(id){try{const d=await post({a:'reset-link',id});D.links[id]=d.link;const r=D.resets.find(x=>x.uid===id);if(r&&r.status==='open')r.status='sent';render();toast('Đã tạo link cho '+d.name+'. Sao chép và gửi cho họ nhé.')}catch(err){toast(err.message)}}
+async function copyLink(id){const v=D.links[id];try{await navigator.clipboard.writeText(v);toast('Đã sao chép link')}catch{const i=document.querySelector('input[value="'+CSS.escape(v)+'"]');if(i){i.select();toast('Chọn link rồi bấm sao chép')}}}
+document.addEventListener('click',e=>{const m=e.target.closest('[data-mk]'),c=e.target.closest('[data-copy]'),d=e.target.closest('[data-dis]');
+  if(m){e.stopPropagation();mkLink(m.dataset.mk)}if(c)copyLink(c.dataset.copy);
+  if(d)post({a:'reset-dismiss',id:d.dataset.dis}).then(()=>{const r=D.resets.find(x=>x.uid===d.dataset.dis);if(r)r.status='dismissed';render()}).catch(err=>toast(err.message))},true);
+$('#rf').onsubmit=async e=>{e.preventDefault();$('#rmsg').textContent='';const f=e.target;try{await API('/api/auth',{method:'POST',body:JSON.stringify({a:'adminRecover',email:f.email.value,code:f.code.value,password:f.password.value})});f.reset();toast('Đã đặt lại mật khẩu');start()}catch(err){$('#rmsg').textContent=err.message}};
 $('#approveAll').onclick=async()=>{const ids=D.users.filter(u=>u.status==='pending').map(u=>u.id);if(!ids.length)return;
   try{await post({a:'users-bulk',ids,status:'approved'});D.users.forEach(u=>{if(ids.includes(u.id))u.status='approved'});toast('Đã duyệt '+ids.length+' tài khoản');render()}catch(err){toast(err.message)}};
 $('#pl').onclick=async e=>{const b=e.target.closest('[data-p]');if(!b)return;b.disabled=true;const n=$(`[data-note="${CSS.escape(b.dataset.p)}"]`);
@@ -188,7 +212,7 @@ for(const k of['communityOpen','postsNeedApproval','requireApproval'])$('#s-'+k)
 $('#lf').onsubmit=async e=>{e.preventDefault();$('#lmsg').textContent='';try{await API('/api/auth',{method:'POST',body:JSON.stringify({a:'login',email:e.target.email.value,password:e.target.password.value})});start()}catch(err){$('#lmsg').textContent=err.message}};
 async function start(){try{const me=await API('/api/auth?a=me');D.me=me.user;
     $('#login').hidden=!!D.me;if(!D.me)return;if(D.me.role!=='admin'){$('#deny').hidden=false;return}
-    $('#tabs').hidden=false;await load();const h=location.hash.slice(1);show(['overview','users','posts','settings'].includes(h)?h:'overview')}
+    $('#tabs').hidden=false;await load();const h=location.hash.slice(1);show(['overview','users','posts','resets','settings'].includes(h)?h:'overview')}
   catch(err){$('#login').hidden=false;$('#lmsg').textContent=err.message}}
 start();
 }

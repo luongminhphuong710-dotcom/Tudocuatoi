@@ -142,6 +142,7 @@ details.pickMore{margin-top:12px}details.pickMore summary{cursor:pointer;font-we
 .swatch{display:flex;gap:6px;margin:14px 0 18px}.swatch i{flex:1;height:10px;border-radius:5px}
 .gatebox form{margin-top:16px}.gatebox .btn{width:100%;margin-top:6px}
 .err{color:var(--bad)}
+.linkbtn{border:0;background:none;color:var(--mut);text-decoration:underline;font-size:14px;padding:10px 0 0;min-height:40px;width:100%}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:14px}
 @media(max-width:600px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 .post{background:var(--card);border-radius:20px;padding:10px;display:grid;gap:6px;align-content:start}
@@ -363,6 +364,33 @@ details.pickMore{margin-top:12px}details.pickMore summary{cursor:pointer;font-we
         <details id="gCode" hidden><summary class="note" style="cursor:pointer">Tôi có mã quản trị</summary><label class="fld">Mã quản trị<input name="setupCode" autocomplete="off"></label></details>
         <p class="note err" id="gateMsg" role="alert"></p>
         <button class="btn" type="submit" id="gateGo">Đăng nhập</button>
+        <button class="linkbtn" type="button" id="gForgot">Quên mật khẩu?</button>
+      </form>
+    </div>
+    <div id="gateForgot" hidden>
+      <h2 style="margin-top:6px">Quên mật khẩu</h2>
+      <p class="note" style="margin-top:0">Gửi yêu cầu cho quản trị viên. Họ sẽ gửi bạn một link đặt lại mật khẩu qua Zalo, Messenger hoặc tin nhắn.</p>
+      <form id="fgForm" novalidate>
+        <label class="fld">Email đã đăng ký<input name="email" type="email" autocomplete="email" inputmode="email"></label>
+        <label class="fld">Số Zalo hoặc cách liên hệ để nhận link<input name="contact" maxlength="120" placeholder="Ví dụ: Zalo 09xx xxx xxx"></label>
+        <p class="note err" id="fgMsg" role="alert"></p>
+        <button class="btn" type="submit">Gửi yêu cầu</button>
+        <details style="margin-top:12px"><summary class="note" style="cursor:pointer">Tôi là quản trị viên và quên mật khẩu</summary>
+          <p class="note">Nhập email quản trị, mã quản trị trong cài đặt máy chủ và mật khẩu mới.</p>
+          <label class="fld">Mã quản trị<input name="code" autocomplete="off"></label>
+          <label class="fld">Mật khẩu mới (ít nhất 8 ký tự)<input name="newpw" type="password" autocomplete="new-password"></label>
+          <button class="btn ghost" type="button" id="fgAdmin">Đặt lại mật khẩu quản trị</button>
+        </details>
+      </form>
+      <button class="linkbtn" type="button" id="fgBack">← Quay lại đăng nhập</button>
+    </div>
+    <div id="gateReset" hidden>
+      <h2 style="margin-top:6px">Đặt mật khẩu mới</h2>
+      <form id="rsForm" novalidate>
+        <label class="fld">Mật khẩu mới (ít nhất 8 ký tự)<input name="pw" type="password" autocomplete="new-password"></label>
+        <label class="fld">Nhập lại mật khẩu mới<input name="pw2" type="password" autocomplete="new-password"></label>
+        <p class="note err" id="rsMsg" role="alert"></p>
+        <button class="btn" type="submit">Lưu mật khẩu và vào tủ đồ</button>
       </form>
     </div>
     <div id="gateWait" hidden>
@@ -433,11 +461,11 @@ const serverAI={async json(prompt,opts={}){const images=[];for(const b of [].con
     catch(e){throw{code:e&&e.name==='AbortError'?'cancelled':'upstream_error'}}
     const d=await r.json().catch(()=>({}));if(!r.ok)throw{code:r.status===429?'rate_limited':r.status===401?'session_expired':'upstream_error',message:d.error};return parseReply(d.text)},
   async limits(){return{images:{maxCount:4}}}};
-function showGate(mode){$('#gate').hidden=false;$('#gateAuth').hidden=mode==='wait';$('#gateWait').hidden=mode!=='wait';
+function showGate(mode){$('#gate').hidden=false;$('#gateAuth').hidden=mode!=='login';$('#gateWait').hidden=mode!=='wait';$('#gateForgot').hidden=mode!=='forgot';$('#gateReset').hidden=mode!=='reset';
   if(mode==='wait'){const u=S.user||{};$('#gateWaitTxt').textContent=u.status==='blocked'?'Tài khoản này đang bị khoá. Liên hệ quản trị viên nếu bạn nghĩ đây là nhầm lẫn.':u.status==='rejected'?'Tài khoản chưa được chấp nhận. Liên hệ quản trị viên để biết thêm nhé.':'Chào '+(u.name||'bạn')+'! Quản trị viên sẽ duyệt tài khoản của bạn sớm. Bấm “Kiểm tra lại” sau ít phút.'}}
 let gMode='login';
 function setGate(m){gMode=m;for(const b of $('#gateTabs').children)b.setAttribute('aria-pressed',b.dataset.g===m);$('#gName').hidden=m!=='signup';$('#gCode').hidden=m!=='signup';
-  $('#gateGo').textContent=m==='signup'?'Tạo tài khoản':'Đăng nhập';$('#gateForm').password.autocomplete=m==='signup'?'new-password':'current-password';$('#gateMsg').textContent=''}
+  $('#gateGo').textContent=m==='signup'?'Tạo tài khoản':'Đăng nhập';$('#gForgot').hidden=m==='signup';$('#gateForm').password.autocomplete=m==='signup'?'new-password':'current-password';$('#gateMsg').textContent=''}
 $('#gateTabs').onclick=e=>{const b=e.target.closest('[data-g]');if(b)setGate(b.dataset.g)};
 $('#gateForm').onsubmit=async e=>{e.preventDefault();const f=e.target,b=$('#gateGo');b.disabled=true;$('#gateMsg').textContent='';
   try{const d=await API('/api/auth',{method:'POST',body:JSON.stringify({a:gMode,name:f.name.value,email:f.email.value,password:f.password.value,setupCode:f.setupCode.value})});
@@ -445,6 +473,18 @@ $('#gateForm').onsubmit=async e=>{e.preventDefault();const f=e.target,b=$('#gate
 $('#gateRecheck').onclick=async()=>{try{const me=await API('/api/auth?a=me');S.user=me.user;S.settings=me.settings;if(!me.user)return showGate('login');await afterLogin()}catch(e){toast(e.message)}};
 async function logout(){try{await API('/api/auth',{method:'POST',body:JSON.stringify({a:'logout'})})}catch{}location.reload()}
 $('#gateOut').onclick=logout;
+$('#gForgot').onclick=()=>{$('#fgForm').email.value=$('#gateForm').email.value;$('#fgMsg').textContent='';showGate('forgot')};
+$('#fgBack').onclick=()=>showGate('login');
+$('#fgForm').onsubmit=async e=>{e.preventDefault();const f=e.target,m=$('#fgMsg');m.classList.add('err');m.textContent='';
+  try{await API('/api/auth',{method:'POST',body:JSON.stringify({a:'forgot',email:f.email.value,contact:f.contact.value})});
+    m.classList.remove('err');m.textContent='Đã gửi yêu cầu. Khi quản trị viên gửi link, bạn mở link đó để đặt mật khẩu mới (link dùng được trong 48 giờ).'}catch(err){m.textContent=err.message}};
+$('#fgAdmin').onclick=async()=>{const f=$('#fgForm'),m=$('#fgMsg');m.classList.add('err');m.textContent='';
+  try{const d=await API('/api/auth',{method:'POST',body:JSON.stringify({a:'adminRecover',email:f.email.value,code:f.code.value,password:f.newpw.value})});
+    S.user=d.user;f.newpw.value='';f.code.value='';toast('Đã đặt lại mật khẩu quản trị');await afterLogin()}catch(err){m.textContent=err.message}};
+$('#rsForm').onsubmit=async e=>{e.preventDefault();const f=e.target,m=$('#rsMsg');m.textContent='';
+  if(f.pw.value!==f.pw2.value){m.textContent='Hai mật khẩu chưa giống nhau.';return}
+  try{const d=await API('/api/auth',{method:'POST',body:JSON.stringify({a:'reset',token:S.resetToken,password:f.pw.value})});
+    try{history.replaceState(null,'',location.pathname+location.hash)}catch{}S.user=d.user;toast('Đã đổi mật khẩu');await afterLogin()}catch(err){m.textContent=err.message}};
 async function afterLogin(){const u=S.user;if(!u)return showGate('login');
   if(u.role!=='admin'&&u.status!=='approved')return showGate('wait');
   $('#gate').hidden=true;S.mode='server';$('#mode').textContent='Đang mở tủ…';
@@ -455,6 +495,7 @@ async function afterLogin(){const u=S.user;if(!u)return showGate('login');
   $('#tabCom').hidden=false;renderAll()}
 async function initStore(){
   if(!window.claude){try{const me=await API('/api/auth?a=me');S.server=true;S.user=me.user;S.settings=me.settings||{};
+      const rt=new URLSearchParams(location.search).get('reset');if(rt){S.resetToken=rt;showGate('reset');return}
       if(!me.user){showGate('login');return}await afterLogin();return}catch(e){if(S.server||(e.status&&e.status!==404)){S.server=true;showGate('login');$('#gateMsg').textContent='Máy chủ đang bận: '+e.message;return}}}
   let db=null,user=null,assets=null;
   if(window.claude){try{[db,user,assets]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('assets')]);S.downloads=await claude.use('downloads')}catch{}}
@@ -1196,8 +1237,10 @@ $('#mode').onclick=()=>{if(S.mode==='server'){const u=S.user||{};
       <p class="note">Tủ đồ, nhật ký và ảnh của bạn được lưu riêng trên máy chủ của app, mở được trên mọi thiết bị khi bạn đăng nhập. Người khác không xem được, trừ những món bạn tự đăng lên Cộng đồng.</p>
       <p class="note">Đang có: ${st.items.size} món đồ · ${st.ootd.size} ngày trong nhật ký · ${st.inspo.size} ảnh mẫu · ${st.looks.size} bộ phối.</p>
       <form id="pfForm" class="row" style="align-items:end"><label class="fld" style="flex:1 1 200px;margin:0">Đổi tên hiển thị<input name="name" value="${esc(u.name)}" maxlength="60"></label><button class="btn sm ghost" type="submit">Lưu tên</button></form>
+      <details style="margin-top:12px"><summary class="note" style="cursor:pointer">Đổi mật khẩu</summary><form id="pwForm" style="margin-top:8px"><label class="fld">Mật khẩu hiện tại<input name="cur" type="password" autocomplete="current-password"></label><label class="fld">Mật khẩu mới (ít nhất 8 ký tự)<input name="nw" type="password" autocomplete="new-password"></label><button class="btn sm" type="submit">Đổi mật khẩu</button></form></details>
       <div class="row" style="margin-top:16px">${u.role==='admin'?'<a class="btn gold" href="/admin">Trang quản trị</a>':''}<button class="btn ghost" id="accOut" type="button">Đăng xuất</button><button class="btn" id="accClose" type="button">Đóng</button></div></div>`;
     $('#sheet').style.gridTemplateColumns='minmax(0,1fr)';$('#veil').hidden=false;$('#accClose').onclick=closeSheet;$('#accOut').onclick=logout;
+    $('#pwForm').onsubmit=async e=>{e.preventDefault();try{await API('/api/auth',{method:'POST',body:JSON.stringify({a:'profile',password:e.target.cur.value,newPassword:e.target.nw.value})});e.target.reset();toast('Đã đổi mật khẩu. Các máy khác sẽ phải đăng nhập lại.')}catch(err){toast(err.message)}};
     $('#pfForm').onsubmit=async e=>{e.preventDefault();try{const d=await API('/api/auth',{method:'POST',body:JSON.stringify({a:'profile',name:e.target.name.value})});S.user=d.user;$('#mode').textContent='Tủ đồ của '+d.user.name;toast('Đã đổi tên')}catch(err){toast(err.message)}};return}
   const cloud=S.mode==='cloud';
   const where=cloud?`Tủ đồ này gắn với tài khoản Claude${S.who?' <b>'+esc(S.who)+'</b>':''} của bạn. Mỗi người mở app bằng tài khoản của mình sẽ có một tủ đồ riêng, nhật ký riêng; không ai khác xem được, kể cả người tạo app.`
