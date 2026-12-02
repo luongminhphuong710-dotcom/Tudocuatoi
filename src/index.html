@@ -729,7 +729,7 @@ dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');addFiles([...e.data
 /* ---------- closet view ---------- */
 const items=()=>[...st.items.values()].sort((a,b)=>(b.created||0)-(a.created||0));
 const match=(it,q)=>!q||[it.name,it.type,CATN[it.cat],...(it.colors||[]),...(it.style||[]),it.season].join(' ').toLowerCase().includes(q);
-const card=it=>`<button class="card" data-id="${esc(it.id)}"><span class="ph"><img src="${esc(imgUrl(it.img))}" alt="" loading="lazy">${it.fav?'<span class="fav" aria-label="Yêu thích">★</span>':''}</span><span class="nm">${esc(it.name)}</span><span class="meta"><i class="dot" style="background:${hexOk(it.hex)}"></i>${esc(it.type||CATN[it.cat])}${(n=>n?' · mặc '+n+' lần':'')(wearCount(it.id))}</span></button>`;
+const card=it=>`<button class="card" data-id="${esc(it.id)}"><span class="ph"><img data-src="${esc(imgUrl(it.img))}" alt="">${it.fav?'<span class="fav" aria-label="Yêu thích">★</span>':''}</span><span class="nm">${esc(it.name)}</span><span class="meta"><i class="dot" style="background:${hexOk(it.hex)}"></i>${esc(it.type||CATN[it.cat])}${(n=>n?' · mặc '+n+' lần':'')(wearCount(it.id))}</span></button>`;
 function renderCloset(){
   const all=items();const q=st.q.trim().toLowerCase();
   const cnt=k=>all.filter(i=>i.cat===k).length;
@@ -948,7 +948,7 @@ function renderRoom(){
   $('#stage').innerHTML=stageHTML(st.doll,faceLayer(),st.sel);
   $('#pcats').innerHTML=CATS.map(([k,n])=>`<button class="chip" data-c="${k}" aria-pressed="${st.pcat===k}">${n}</button>`).join('');
   const list=items().filter(i=>i.cat===st.pcat);
-  $('#picker').innerHTML=list.length?list.map(it=>`<button class="pick" data-id="${esc(it.id)}" aria-pressed="${st.doll.some(l=>l.item===it.id)}"><span class="ph"><img src="${esc(imgUrl(it.img))}" alt="" loading="lazy"></span><span>${esc(it.name)}</span></button>`).join(''):`<p class="note">Ngăn ${esc(CATN[st.pcat])} chưa có món nào.</p>`;
+  $('#picker').innerHTML=list.length?list.map(it=>`<button class="pick" data-id="${esc(it.id)}" aria-pressed="${st.doll.some(l=>l.item===it.id)}"><span class="ph"><img data-src="${esc(imgUrl(it.img))}" alt=""></span><span>${esc(it.name)}</span></button>`).join(''):`<p class="note">Ngăn ${esc(CATN[st.pcat])} chưa có món nào.</p>`;
   $('#skins').innerHTML=SKINS.map(c=>`<button data-s="${c}" style="background:${c}" aria-label="Màu da ${c}" aria-pressed="${st.profile.skin===c}"></button>`).join('');
   $('#faceDel').hidden=!st.profile.face;
   renderCtl();renderLooks();
@@ -1096,7 +1096,7 @@ async function wardrobeForAI(extraImgs){const all=items().slice(0,300);const per
 const IN={cur:null,ctl:null};
 function inspDoc(){return IN.cur}
 function renderInspList(){const arr=[...st.inspo.values()].sort((a,b)=>(b.created||0)-(a.created||0));$('#inspCount').textContent=arr.length?arr.length+' ảnh':'';
-  $('#inspList').innerHTML=arr.length?arr.map(o=>`<button class="dcard" data-in="${esc(o.id)}"><div class="pic">${o.photo&&imgUrl(o.photo)?`<img src="${esc(imgUrl(o.photo))}" alt="" loading="lazy">`:''}</div><b>${esc(o.title||'Ảnh mẫu')}</b><span class="dthumbs">${(o.pieces||[]).map(p=>st.items.get(p.match)).filter(Boolean).slice(0,5).map(it=>`<img src="${esc(imgUrl(it.img))}" alt="${esc(it.name)}">`).join('')}</span></button>`).join(''):'<p class="note">Chưa có ảnh mẫu nào. Thêm một ảnh outfit bạn thích để bắt đầu.</p>'}
+  $('#inspList').innerHTML=arr.length?arr.map(o=>`<button class="dcard" data-in="${esc(o.id)}"><div class="pic">${o.photo&&imgUrl(o.photo)?`<img data-src="${esc(imgUrl(o.photo))}" alt="">`:''}</div><b>${esc(o.title||'Ảnh mẫu')}</b><span class="dthumbs">${(o.pieces||[]).map(p=>st.items.get(p.match)).filter(Boolean).slice(0,5).map(it=>`<img src="${esc(imgUrl(it.img))}" alt="${esc(it.name)}">`).join('')}</span></button>`).join(''):'<p class="note">Chưa có ảnh mẫu nào. Thêm một ảnh outfit bạn thích để bắt đầu.</p>'}
 function renderInsp(){const el=$('#inspCur');const o=IN.cur;if(!o){el.innerHTML='';return}
   const src=o.preview||(o.photo?imgUrl(o.photo):'');const thumb=id=>{const it=st.items.get(id);return it?`<img src="${esc(imgUrl(it.img))}" alt="${esc(it.name)}" title="${esc(it.name)}">`:''};
   const pieces=(o.pieces||[]).map((p,i)=>{const opts=[p.match,...(p.alts||[])].filter((id,k,a)=>id&&st.items.has(id)&&a.indexOf(id)===k);
@@ -1115,7 +1115,7 @@ function renderInsp(){const el=$('#inspCur');const o=IN.cur;if(!o){el.innerHTML=
 function renderInPick(){const o=IN.cur;if(!o||!$('#inItems'))return;const cat=IN.cat||'ao';const picked=new Set((o.pieces||[]).map(p=>p.match));
   $('#inCats').innerHTML=CATS.map(([k,n])=>`<button class="chip" data-c="${k}" aria-pressed="${cat===k}">${n}</button>`).join('');
   const list=items().filter(i=>i.cat===cat);
-  $('#inItems').innerHTML=list.length?list.map(it=>`<button class="tag" data-add="${esc(it.id)}" aria-pressed="${picked.has(it.id)}"><span class="ph"><img src="${esc(imgUrl(it.img))}" alt="" loading="lazy"></span><span>${esc(it.name)}</span></button>`).join(''):'<p class="note">Ngăn này chưa có món nào.</p>'}
+  $('#inItems').innerHTML=list.length?list.map(it=>`<button class="tag" data-add="${esc(it.id)}" aria-pressed="${picked.has(it.id)}"><span class="ph"><img data-src="${esc(imgUrl(it.img))}" alt=""></span><span>${esc(it.name)}</span></button>`).join(''):'<p class="note">Ngăn này chưa có món nào.</p>'}
 async function inspAsk(){const o=IN.cur;if(!AI.s||!AI.img||AI.off){o.msg='Tự nhận diện ảnh mẫu chỉ chạy khi mở app trong Claude. Bạn vẫn có thể tự chọn món tương tự bên dưới.';renderInsp();return}
   if(!st.items.size){o.msg='Tủ đồ còn trống, hãy thêm vài món trước nhé.';renderInsp();return}
   o.busy='Claude đang so ảnh mẫu với tủ đồ của bạn…';o.msg='';renderInsp();IN.ctl=new AbortController();
@@ -1168,7 +1168,7 @@ const wearCount=id=>{let n=0;for(const o of st.ootd.values())if((o.tags||[]).inc
 const occName=k=>(OCC.find(o=>o[0]===k)||[,''])[1];
 const occsOf=o=>Array.isArray(o.occs)?o.occs:(o.occ?[o.occ]:[]);const occNames=o=>occsOf(o).map(occName).filter(Boolean).join(', ');
 const tagged=o=>(o.tags||[]).map(id=>st.items.get(id)).filter(Boolean);
-const picHTML=o=>o.photo&&imgUrl(o.photo)?`<img src="${esc(imgUrl(o.photo))}" alt="" loading="lazy">`:`<div class="collage"${tagged(o).length===1?' style="grid-template-columns:1fr"':''}>${tagged(o).slice(0,4).map(it=>`<img src="${esc(imgUrl(it.img))}" alt="">`).join('')}</div>`;
+const picHTML=o=>o.photo&&imgUrl(o.photo)?`<img data-src="${esc(imgUrl(o.photo))}" alt="">`:`<div class="collage"${tagged(o).length===1?' style="grid-template-columns:1fr"':''}>${tagged(o).slice(0,4).map(it=>`<img src="${esc(imgUrl(it.img))}" alt="">`).join('')}</div>`;
 function renderDiary(){const el=$('#diaryList');const q=$('#dq').value.trim().toLowerCase();const all=ootds();
   if(!all.length){el.innerHTML='<div class="empty"><p>Nhật ký còn trống. Bấm “+ Thêm OOTD” để lưu bộ đồ hôm nay, rồi tag các món trong tủ.</p></div>';return}
   const list=all.filter(o=>!q||[o.note,occNames(o),fmtDate(o.date),...tagged(o).map(i=>i.name)].join(' ').toLowerCase().includes(q));
@@ -1193,7 +1193,7 @@ function odRenderPhoto(){const u=OD.preview||(OD.photo?imgUrl(OD.photo):'');
 function odRenderItems(){const q=OD.q.toLowerCase();
   $('#odCats').innerHTML=[['all','Tất cả'],['sel','Đã chọn'],...CATS].map(([k,n])=>`<button class="chip" data-c="${k}" aria-pressed="${OD.cat===k}">${n}${k==='sel'?`<b>${OD.tags.size}</b>`:''}</button>`).join('');
   let list=items();if(OD.cat==='sel')list=list.filter(i=>OD.tags.has(i.id));else if(OD.cat!=='all')list=list.filter(i=>i.cat===OD.cat);if(q)list=list.filter(i=>match(i,q));
-  $('#odItems').innerHTML=list.length?list.map(it=>`<button class="tag" data-id="${esc(it.id)}" aria-pressed="${OD.tags.has(it.id)}"><span class="ph"><img src="${esc(imgUrl(it.img))}" alt="" loading="lazy"></span><span>${esc(it.name)}</span></button>`).join(''):'<p class="note">Không có món nào ở đây.</p>';
+  $('#odItems').innerHTML=list.length?list.map(it=>`<button class="tag" data-id="${esc(it.id)}" aria-pressed="${OD.tags.has(it.id)}"><span class="ph"><img data-src="${esc(imgUrl(it.img))}" alt=""></span><span>${esc(it.name)}</span></button>`).join(''):'<p class="note">Không có món nào ở đây.</p>';
   $('#odCount').textContent=OD.tags.size?OD.tags.size+' món đã chọn':''}
 function openOotd(id,preset={}){const o=id?st.ootd.get(id):null;if(id&&!o)return;
   if(OD.preview)URL.revokeObjectURL(OD.preview);
@@ -1266,7 +1266,7 @@ async function loadCommunity(){if(S.mode!=='server')return;$('#comList').innerHT
     $('#comNote').textContent=f.communityOpen?'Món bạn không mặc nữa có thể tìm chủ mới ở đây. Bài đăng sẽ hiện sau khi quản trị viên duyệt.':'Cộng đồng chưa mở. Khi quản trị viên mở, bạn sẽ đăng bán và xem đồ của mọi người tại đây.';
     renderCommunity()}catch(e){$('#comList').innerHTML=`<p class="note err">${esc(e.message)}</p>`}}
 function renderCommunity(){const q=$('#comQ').value.trim().toLowerCase();const list=(COM.tab==='mine'?COM.mine:COM.posts).filter(p=>!q||[p.title,p.desc,p.size,p.price,p.cond,p.author].join(' ').toLowerCase().includes(q));
-  $('#comList').innerHTML=list.length?list.map(p=>`<article class="post"><div class="pic"><img src="${esc(imgUrl(p.img))}" alt="" loading="lazy"></div>
+  $('#comList').innerHTML=list.length?list.map(p=>`<article class="post"><div class="pic"><img data-src="${esc(imgUrl(p.img))}" alt=""></div>
     <div class="row" style="justify-content:space-between;gap:6px"><b>${esc(p.title)}</b>${COM.tab==='mine'||p.status==='sold'?`<span class="badge ${esc(p.status)}">${esc(STAT[p.status]||p.status)}</span>`:''}</div>
     ${p.price?`<span class="price">${esc(p.price)}</span>`:''}<span class="pmeta">${esc([p.cond,p.size?'Size '+p.size:''].filter(Boolean).join(' · '))}</span>
     ${p.desc?`<span class="pdesc">${esc(p.desc)}</span>`:''}${p.note?`<span class="pmeta err">Lý do: ${esc(p.note)}</span>`:''}
@@ -1283,7 +1283,7 @@ $('#comList').onclick=async e=>{const c=e.target.closest('[data-copy]');if(c){tr
 $('#newPost').onclick=()=>openPostForm(null);
 function openPostForm(itemId){if(!st.items.size){toast('Tủ đồ còn trống. Thêm món đồ trước rồi đăng bán nhé.');return}
   let sel=itemId&&st.items.get(itemId)?itemId:null;let contact='';try{contact=localStorage.getItem('tudo-contact')||''}catch{}
-  const grid=q=>items().filter(i=>!q||match(i,q)).map(it=>`<button type="button" class="tag" data-pk="${esc(it.id)}" aria-pressed="${it.id===sel}"><span class="ph"><img src="${esc(imgUrl(it.img))}" alt="" loading="lazy"></span><span>${esc(it.name)}</span></button>`).join('');
+  const grid=q=>items().filter(i=>!q||match(i,q)).map(it=>`<button type="button" class="tag" data-pk="${esc(it.id)}" aria-pressed="${it.id===sel}"><span class="ph"><img data-src="${esc(imgUrl(it.img))}" alt=""></span><span>${esc(it.name)}</span></button>`).join('');
   $('#sheet').innerHTML=`<form id="postForm" style="grid-column:1/-1"><h2>Đăng bán món đồ</h2>
     <label class="fld">Chọn món trong tủ<input id="pfQ" type="search" placeholder="Tìm món…"></label><div class="pickgrid" id="pfGrid">${grid('')}</div>
     <label class="fld" style="margin-top:12px">Tên món<input name="title" maxlength="80" value="${esc(sel?st.items.get(sel).name:'')}"></label>
@@ -1305,6 +1305,19 @@ function openPostForm(itemId){if(!st.items.size){toast('Tủ đồ còn trống.
       closeSheet();toast(d.post.status==='pending'?'Đã gửi. Bài sẽ hiện khi được duyệt.':'Đã đăng bài');COM.tab='mine';for(const x of $('#comTabs').children)x.setAttribute('aria-pressed',x.dataset.c==='mine');show('community')}
     catch(err){toast(err.message);b.disabled=false;b.textContent='Gửi bài đăng'}}}
 
+
+/* ---------- image loader: our own "load when near the screen", reliable on iPhone/iPad Safari ---------- */
+{const pend=new Set();const load=i=>{if(!i.dataset.src)return;i.src=i.dataset.src;i.removeAttribute('data-src');pend.delete(i);if(io)io.unobserve(i)};
+ const io='IntersectionObserver' in window?new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)load(e.target)},{rootMargin:'500px 300px'}):null;
+ let t=0;const sweep=()=>{t=0;const H=innerHeight,W=innerWidth;for(const i of [...pend]){if(!i.isConnected){pend.delete(i);continue}
+   if(!i.dataset.src){pend.delete(i);continue}if(i.offsetParent===null&&getComputedStyle(i).position!=='fixed')continue;
+   const r=i.getBoundingClientRect();if(r.bottom>-500&&r.top<H+500&&r.right>-300&&r.left<W+300)load(i)}};
+ const soon=()=>{if(!t)t=setTimeout(sweep,120)};
+ const watch=i=>{if(pend.has(i))return;pend.add(i);if(io)io.observe(i);soon()};
+ new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;if(n.matches('img[data-src]'))watch(n);for(const i of n.querySelectorAll('img[data-src]'))watch(i)}soon()})
+   .observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+ addEventListener('scroll',soon,{capture:true,passive:true});addEventListener('resize',soon);addEventListener('pageshow',soon);
+ for(const i of document.querySelectorAll('img[data-src]'))watch(i)}
 /* ---------- tabs ---------- */
 const views=['closet','room','ideas','diary','community'];
 function show(v){if(!views.includes(v))v='closet';for(const x of views)$('#v-'+x).hidden=x!==v;for(const b of document.querySelectorAll('.tabs button')){b.setAttribute('aria-selected',b.dataset.v===v);if(b.dataset.v===v){const t=b.parentElement;t.scrollLeft=b.offsetLeft-t.offsetLeft-(t.clientWidth-b.offsetWidth)/2}}
