@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản trị · Tủ đồ</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Be+Vietnam+Pro:wght@400;500;600&display=swap&subset=vietnamese" rel="stylesheet">
+<style>
+/* VOICE: calm back-office for the wardrobe community — clear queues, one action per row.
+   IDEA: a boutique's stock-room ledger: what's waiting at the counter comes first.
+   PICTURE: the waiting queues (accounts, posts) are the picture, counts on top.
+   COLOUR and TYPE: same moodboard as the app — cream ground, burgundy band, powder/dusty blue, espresso ink; Playfair titles, Be Vietnam Pro.
+   LAYOUT: burgundy band with tabs; stat row; one working list per tab; tables stack on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#F3F0E7,#1A0905);--ink:light-dark(#1A0905,#EEE9DA);--mut:light-dark(#6b5c55,#bcb1a3);
+--band:light-dark(#4C050C,#2b0a0e);--on:#F3F0E7;--pri:light-dark(#4C050C,#94B1C8);--onpri:light-dark(#F3F0E7,#1A0905);
+--card:light-dark(#FBF9F3,#24100c);--tile:light-dark(#E3DFCE,#311914);--line:light-dark(#d8d1bd,#43241d);
+--blue:#94B1C8;--powder:#C9D8E7;--bad:light-dark(#9b1c1c,#ff9b8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.top{background:var(--band);color:var(--on);padding:22px max(5vw,16px) 0}
+.top .in{max-width:1180px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between}
+h1{font:500 clamp(30px,5.6vw,44px)/1.05 "Playfair Display",Georgia,serif;margin:0}
+.top a{color:var(--on);font-size:14px;opacity:.85}
+.tabs{max-width:1180px;margin:16px auto 0;display:flex;gap:4px;overflow-x:auto}
+.tabs button{flex:none;border:0;background:transparent;color:var(--on);opacity:.78;padding:12px 16px;border-radius:14px 14px 0 0;min-height:46px;font-weight:600}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+.tabs b{display:inline-block;min-width:22px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--powder);color:#1A0905;font-size:12px;line-height:20px}
+main{max-width:1180px;margin:auto;padding:22px max(5vw,16px) 60px}
+h2{font:500 26px/1.15 "Playfair Display",Georgia,serif;margin:0 0 12px}
+.note{font-size:14px;color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.stat{background:var(--card);border-radius:18px;padding:16px}
+.stat span{display:block;font-size:13px;color:var(--mut)}.stat b{font:500 clamp(28px,5vw,38px)/1.1 "Playfair Display",Georgia,serif}
+.stat.hot{background:var(--powder);color:#1A0905}.stat.hot span{color:#3d2a24}
+.card{background:var(--card);border-radius:20px;padding:18px;margin-bottom:16px}
+.btn{white-space:nowrap;flex-shrink:0;border:0;border-radius:999px;padding:9px 16px;min-height:40px;background:var(--pri);color:var(--onpri);font-weight:600;font-size:14px}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.blue{background:var(--powder);color:#1A0905}
+.btn.danger{background:transparent;color:var(--bad);box-shadow:inset 0 0 0 1.5px currentColor}
+.btn:disabled{opacity:.5}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--line);padding:3px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:7px 13px;min-height:38px;font-weight:600;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.search{flex:1 1 220px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;font-size:16px;min-height:42px}
+table{width:100%;border-collapse:collapse;margin-top:12px;background:var(--card);border-radius:16px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td .email{color:var(--mut);font-size:13px;overflow-wrap:anywhere}
+.badge{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--tile);white-space:nowrap}
+.b-pending{background:var(--powder);color:#1A0905}.b-approved{background:var(--blue);color:#1A0905}.b-blocked,.b-rejected{background:#4C050C;color:#F3F0E7}.b-sold{background:#1A0905;color:#E3DFCE}.b-admin{background:#E3DFCE;color:#4C050C}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:14px}
+.post{background:var(--card);border-radius:20px;padding:12px;display:grid;gap:6px;align-content:start}
+.post .pic{aspect-ratio:1;border-radius:14px;background:radial-gradient(circle at 50% 40%,var(--card),var(--tile) 75%);overflow:hidden;display:grid;place-items:center}
+.post .pic img{max-width:84%;max-height:84%;object-fit:contain}
+.post .price{font:500 20px/1.1 "Playfair Display",Georgia,serif;color:light-dark(#4C050C,#C9D8E7)}
+.post small{color:var(--mut);font-size:13px}
+.post input{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;font-size:15px;width:100%}
+.sw{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.sw:last-child{border-bottom:0}.sw p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.toggle{position:relative;width:56px;height:32px;flex:none}.toggle input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.toggle span{position:absolute;inset:0;border-radius:999px;background:var(--tile);box-shadow:inset 0 0 0 1.5px var(--line);transition:background .2s}
+.toggle span::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.toggle input:checked+span{background:var(--pri)}.toggle input:checked+span::after{transform:translateX(24px)}
+.toggle input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
+.gate{max-width:420px;margin:40px auto;background:var(--card);border-radius:24px;padding:24px}
+.gate label{display:grid;gap:4px;font-size:13px;color:var(--mut);margin-bottom:10px}
+.gate input{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px;color:var(--ink)}
+.err{color:var(--bad)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:14px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toggle span,.toggle span::after,.toast{transition:none}}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td[data-l]::before{content:attr(data-l) ": ";color:var(--mut);font-size:12px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="in"><h1>Quản trị tủ đồ</h1><a href="/">← Về app</a></div>
+  <nav class="tabs" id="tabs" role="tablist" hidden>
+    <button role="tab" data-t="overview" aria-selected="true">Tổng quan</button>
+    <button role="tab" data-t="users" aria-selected="false">Tài khoản<b id="nU" hidden></b></button>
+    <button role="tab" data-t="posts" aria-selected="false">Bài đăng<b id="nP" hidden></b></button>
+    <button role="tab" data-t="settings" aria-selected="false">Cộng đồng</button>
+  </nav>
+</header>
+<main>
+  <div id="login" class="gate" hidden>
+    <h2>Đăng nhập quản trị</h2>
+    <form id="lf"><label>Email<input name="email" type="email" autocomplete="email"></label><label>Mật khẩu<input name="password" type="password" autocomplete="current-password"></label>
+      <p class="note err" id="lmsg" role="alert"></p><button class="btn" type="submit">Đăng nhập</button></form>
+  </div>
+  <div id="deny" class="gate" hidden><h2>Không có quyền</h2><p>Tài khoản này không phải quản trị viên.</p><a class="btn" href="/">Về app</a></div>
+
+  <section id="v-overview" hidden>
+    <div class="stats" id="stats"></div>
+    <div class="card"><h2>Việc đang chờ</h2><div id="todo" class="note"></div></div>
+  </section>
+
+  <section id="v-users" hidden>
+    <div class="row"><div class="seg" id="uf"><button data-f="pending" aria-pressed="true">Chờ duyệt</button><button data-f="approved" aria-pressed="false">Đã duyệt</button><button data-f="blocked" aria-pressed="false">Bị khoá / từ chối</button><button data-f="all" aria-pressed="false">Tất cả</button></div>
+      <input class="search" id="uq" type="search" placeholder="Tìm tên hoặc email" aria-label="Tìm tài khoản"><button class="btn blue" id="approveAll" hidden>Duyệt tất cả đang chờ</button></div>
+    <table class="stack"><thead><tr><th>Người dùng</th><th>Ngày tạo</th><th>Lần cuối vào</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="ut"></tbody></table>
+  </section>
+
+  <section id="v-posts" hidden>
+    <div class="row"><div class="seg" id="pf"><button data-f="pending" aria-pressed="true">Chờ duyệt</button><button data-f="approved" aria-pressed="false">Đang bán</button><button data-f="rejected" aria-pressed="false">Đã từ chối</button><button data-f="sold" aria-pressed="false">Đã bán</button><button data-f="all" aria-pressed="false">Tất cả</button></div>
+      <input class="search" id="pq" type="search" placeholder="Tìm tên món, người bán" aria-label="Tìm bài đăng"></div>
+    <div class="pgrid" id="pl"></div>
+  </section>
+
+  <section id="v-settings" hidden>
+    <div class="card">
+      <h2>Cộng đồng pass đồ</h2>
+      <div class="sw"><div><b>Mở cộng đồng</b><p>Khi mở, thành viên đã duyệt thấy tab Cộng đồng, đăng bán và xem đồ của nhau.</p></div><label class="toggle"><input type="checkbox" id="s-communityOpen" aria-label="Mở cộng đồng"><span></span></label></div>
+      <div class="sw"><div><b>Bài đăng cần duyệt</b><p>Bài mới chỉ hiện sau khi quản trị viên duyệt.</p></div><label class="toggle"><input type="checkbox" id="s-postsNeedApproval" aria-label="Bài đăng cần duyệt"><span></span></label></div>
+      <div class="sw"><div><b>Tài khoản mới cần duyệt</b><p>Người đăng ký phải chờ duyệt mới dùng được app. Tắt đi thì ai đăng ký cũng dùng được ngay.</p></div><label class="toggle"><input type="checkbox" id="s-requireApproval" aria-label="Tài khoản mới cần duyệt"><span></span></label></div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)};
+async function API(path,opt={}){const r=await fetch(path,{credentials:'same-origin',...opt,headers:{'content-type':'application/json',...(opt.headers||{})}});
+  let d=null;try{d=await r.json()}catch{}if(!r.ok){const e=new Error(d&&d.error||('Lỗi '+r.status));e.status=r.status;throw e}return d}
+const post=b=>API('/api/admin',{method:'POST',body:JSON.stringify(b)});
+const fmt=t=>t?new Date(t).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'}):'—';
+const ago=t=>{if(!t)return '—';const m=(Date.now()-t)/60000;return m<60?'vừa xong':m<1440?Math.round(m/60)+' giờ trước':Math.round(m/1440)+' ngày trước'};
+const SU={pending:'Chờ duyệt',approved:'Đã duyệt',blocked:'Bị khoá',rejected:'Từ chối'};
+const SP={pending:'Chờ duyệt',approved:'Đang bán',rejected:'Đã từ chối',sold:'Đã bán',removed:'Đã gỡ'};
+const D={me:null,users:[],posts:[],settings:{},uf:'pending',pf:'pending',tab:'overview'};
+
+function show(t){D.tab=t;for(const b of $('#tabs').children)b.setAttribute('aria-selected',b.dataset.t===t);for(const k of['overview','users','posts','settings'])$('#v-'+k).hidden=k!==t;
+  try{history.replaceState(null,'','#'+t)}catch{}render()}
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)show(b.dataset.t)};
+async function load(){const[u,p,s]=await Promise.all([API('/api/admin?a=users'),API('/api/admin?a=posts'),API('/api/admin?a=settings')]);D.users=u.users;D.posts=p.posts;D.settings=s.settings;render()}
+function counts(){const pu=D.users.filter(u=>u.status==='pending').length,pp=D.posts.filter(p=>p.status==='pending').length;
+  $('#nU').hidden=!pu;$('#nU').textContent=pu;$('#nP').hidden=!pp;$('#nP').textContent=pp;return{pu,pp}}
+function render(){const{pu,pp}=counts();
+  if(D.tab==='overview'){
+    $('#stats').innerHTML=[['Tài khoản',D.users.length,0],['Chờ duyệt',pu,pu],['Bài đăng',D.posts.length,0],['Bài chờ duyệt',pp,pp]].map(([l,n,h])=>`<div class="stat${h?' hot':''}"><span>${l}</span><b>${n}</b></div>`).join('')
+      +`<div class="stat"><span>Cộng đồng</span><b style="font-size:24px">${D.settings.communityOpen?'Đang mở':'Đang đóng'}</b></div>`;
+    $('#todo').innerHTML=(pu||pp)?`<div class="row">${pu?`<button class="btn" data-go="users">Duyệt ${pu} tài khoản</button>`:''}${pp?`<button class="btn" data-go="posts">Duyệt ${pp} bài đăng</button>`:''}</div>`:'Không có gì đang chờ. Mọi thứ đã được duyệt.';}
+  if(D.tab==='users'){const q=$('#uq').value.trim().toLowerCase();
+    const list=D.users.filter(u=>D.uf==='all'||(D.uf==='blocked'?['blocked','rejected'].includes(u.status):u.status===D.uf)).filter(u=>!q||(u.name+' '+u.email).toLowerCase().includes(q));
+    $('#approveAll').hidden=D.uf!=='pending'||!pu;
+    $('#ut').innerHTML=list.length?list.map(u=>{const self=u.id===D.me.id;return `<tr><td><b>${esc(u.name)}</b>${u.role==='admin'?' <span class="badge b-admin">Quản trị</span>':''}<div class="email">${esc(u.email)}</div></td>
+      <td data-l="Ngày tạo">${fmt(u.created)}</td><td data-l="Lần cuối">${ago(u.lastSeen)}</td><td><span class="badge b-${esc(u.status)}">${esc(SU[u.status]||u.status)}</span></td>
+      <td><div class="row">${self?'<span class="note">Bạn</span>':
+        (u.status==='pending'?`<button class="btn" data-u="${esc(u.id)}" data-s="approved">Duyệt</button><button class="btn danger" data-u="${esc(u.id)}" data-s="rejected">Từ chối</button>`:
+         u.status==='approved'?`<button class="btn danger" data-u="${esc(u.id)}" data-s="blocked">Khoá</button>`:`<button class="btn ghost" data-u="${esc(u.id)}" data-s="approved">Mở lại</button>`)
+        +(u.status==='approved'?`<button class="btn ghost" data-u="${esc(u.id)}" data-r="${u.role==='admin'?'user':'admin'}">${u.role==='admin'?'Bỏ quyền quản trị':'Cho làm quản trị'}</button>`:'')}</div></td></tr>`}).join('')
+      :`<tr><td colspan="5" class="note">${D.uf==='pending'?'Không có tài khoản nào đang chờ duyệt.':'Không có tài khoản nào.'}</td></tr>`}
+  if(D.tab==='posts'){const q=$('#pq').value.trim().toLowerCase();
+    const list=D.posts.filter(p=>D.pf==='all'||p.status===D.pf).filter(p=>!q||[p.title,p.authorName,p.desc].join(' ').toLowerCase().includes(q));
+    $('#pl').innerHTML=list.length?list.map(p=>`<article class="post"><div class="pic"><img src="/api/img?p=${encodeURIComponent(String(p.img||'').replace(/^s:/,''))}" alt="" loading="lazy"></div>
+      <div class="row" style="justify-content:space-between"><b>${esc(p.title)}</b><span class="badge b-${esc(p.status)}">${esc(SP[p.status]||p.status)}</span></div>
+      ${p.price?`<span class="price">${esc(p.price)}</span>`:''}<small>${esc([p.cond,p.size?'Size '+p.size:''].filter(Boolean).join(' · '))}</small>
+      ${p.desc?`<span style="font-size:14px">${esc(p.desc)}</span>`:''}<small>Người bán: ${esc(p.authorName)} · ${fmt(p.created)}${p.contact?' · '+esc(p.contact):''}</small>
+      ${p.note?`<small class="err">Lý do từ chối: ${esc(p.note)}</small>`:''}
+      ${p.status==='pending'?`<input placeholder="Lý do nếu từ chối (tuỳ chọn)" data-note="${esc(p.id)}" maxlength="200"><div class="row"><button class="btn" data-p="${esc(p.id)}" data-s="approved">Duyệt</button><button class="btn danger" data-p="${esc(p.id)}" data-s="rejected">Từ chối</button></div>`
+        :p.status==='approved'?`<div class="row"><button class="btn danger" data-p="${esc(p.id)}" data-s="removed">Gỡ bài</button></div>`
+        :p.status==='rejected'?`<div class="row"><button class="btn ghost" data-p="${esc(p.id)}" data-s="approved">Duyệt lại</button></div>`:''}</article>`).join('')
+      :`<p class="note">${D.pf==='pending'?'Không có bài nào đang chờ duyệt.':'Không có bài đăng nào.'}</p>`}
+  if(D.tab==='settings')for(const k of['communityOpen','postsNeedApproval','requireApproval'])$('#s-'+k).checked=!!D.settings[k];
+}
+$('#todo').onclick=e=>{const b=e.target.closest('[data-go]');if(b){if(b.dataset.go==='users')D.uf='pending';else D.pf='pending';show(b.dataset.go)}};
+const seg=(el,key)=>{el.onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;D[key]=b.dataset.f;for(const x of el.children)x.setAttribute('aria-pressed',x===b);render()}};
+seg($('#uf'),'uf');seg($('#pf'),'pf');$('#uq').oninput=render;$('#pq').oninput=render;
+$('#ut').onclick=async e=>{const b=e.target.closest('[data-u]');if(!b)return;b.disabled=true;
+  try{const d=await post({a:'user',id:b.dataset.u,...(b.dataset.s?{status:b.dataset.s}:{role:b.dataset.r})});D.users=D.users.map(u=>u.id===d.user.id?d.user:u);
+    toast(b.dataset.s==='approved'?'Đã duyệt '+d.user.name:b.dataset.s==='blocked'?'Đã khoá '+d.user.name:b.dataset.s==='rejected'?'Đã từ chối':'Đã đổi quyền');render()}catch(err){toast(err.message);b.disabled=false}};
+$('#approveAll').onclick=async()=>{const ids=D.users.filter(u=>u.status==='pending').map(u=>u.id);if(!ids.length)return;
+  try{await post({a:'users-bulk',ids,status:'approved'});D.users.forEach(u=>{if(ids.includes(u.id))u.status='approved'});toast('Đã duyệt '+ids.length+' tài khoản');render()}catch(err){toast(err.message)}};
+$('#pl').onclick=async e=>{const b=e.target.closest('[data-p]');if(!b)return;b.disabled=true;const n=$(`[data-note="${CSS.escape(b.dataset.p)}"]`);
+  try{const d=await post({a:'post',id:b.dataset.p,status:b.dataset.s,note:n?n.value:''});D.posts=d.post.status==='removed'?D.posts.filter(p=>p.id!==d.post.id):D.posts.map(p=>p.id===d.post.id?d.post:p);
+    toast(SP[d.post.status]==='Đang bán'?'Đã duyệt bài':'Đã cập nhật bài');render()}catch(err){toast(err.message);b.disabled=false}};
+for(const k of['communityOpen','postsNeedApproval','requireApproval'])$('#s-'+k).onchange=async e=>{
+  try{const d=await post({a:'settings',[k]:e.target.checked});D.settings=d.settings;toast(k==='communityOpen'?(d.settings.communityOpen?'Đã mở cộng đồng':'Đã đóng cộng đồng'):'Đã lưu cài đặt')}catch(err){e.target.checked=!e.target.checked;toast(err.message)}};
+$('#lf').onsubmit=async e=>{e.preventDefault();$('#lmsg').textContent='';try{await API('/api/auth',{method:'POST',body:JSON.stringify({a:'login',email:e.target.email.value,password:e.target.password.value})});start()}catch(err){$('#lmsg').textContent=err.message}};
+async function start(){try{const me=await API('/api/auth?a=me');D.me=me.user;
+    $('#login').hidden=!!D.me;if(!D.me)return;if(D.me.role!=='admin'){$('#deny').hidden=false;return}
+    $('#tabs').hidden=false;await load();const h=location.hash.slice(1);show(['overview','users','posts','settings'].includes(h)?h:'overview')}
+  catch(err){$('#login').hidden=false;$('#lmsg').textContent=err.message}}
+start();
+}
+</script>
+</body>
+</html>

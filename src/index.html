@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tủ đồ của tôi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Be+Vietnam+Pro:wght@400;500;600&display=swap&subset=vietnamese" rel="stylesheet">
+<style>
+/* VOICE: a sunny morning closet — soft, airy, calm; playful only on the doll stage.
+   IDEA: a wardrobe with labelled drawers, and a mirror where you dress a paper doll.
+   PICTURE: the working closet grid and the doll stage are the pictures.
+   COLOUR and TYPE: user's moodboard — warm cream ground, burgundy band, powder/dusty blue accents, espresso ink; thin high-contrast serif titles, Be Vietnam Pro UI.
+   LAYOUT: burgundy header band with tabs, then one working view at a time; stage + panel side by side above 860px. */
+:root{color-scheme:light dark;
+/* palette: cream #E3DFCE · dusty blue #94B1C8 · powder blue #C9D8E7 · burgundy #4C050C · espresso #1A0905 */
+--bg:light-dark(#F3F0E7,#1A0905);--ink:light-dark(#1A0905,#EEE9DA);--mut:light-dark(#6b5c55,#bcb1a3);
+--wine:light-dark(#4C050C,#2b0a0e);--wine2:light-dark(#4C050C,#94B1C8);--on:#F3F0E7;--onpri:light-dark(#F3F0E7,#1A0905);
+--card:light-dark(#FBF9F3,#24100c);--tile:light-dark(#E3DFCE,#311914);--line:light-dark(#d8d1bd,#43241d);
+--sun:#C9D8E7;--dew:#94B1C8;
+--gold:light-dark(#5f86a6,#94B1C8);--ok:light-dark(#2f7a4f,#7fd1a0);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.top{background:var(--wine);color:var(--on);padding:22px max(5vw,16px) 0}
+.top .in{max-width:1180px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
+h1{font:500 clamp(34px,6.4vw,52px)/1.05 "Playfair Display",Georgia,serif;margin:0;text-wrap:balance}
+.sub{margin:6px 0 0;opacity:.85;font-size:15px}
+.acct{border:0;border-radius:999px;padding:9px 16px;min-height:40px;margin-bottom:10px;background:rgba(243,240,231,.14);color:var(--on);font-size:13px;font-weight:500;text-align:left;max-width:100%}
+.tabs{max-width:1180px;margin:18px auto 0;display:flex;gap:4px;overflow-x:auto}
+.tabs button{flex:none;border:0;background:transparent;color:var(--on);opacity:.75;padding:12px 18px;border-radius:14px 14px 0 0;min-height:46px;font-weight:600}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+main{max-width:1180px;margin:auto;padding:22px max(5vw,16px) 60px}
+.view[hidden]{display:none}
+h2{font:500 28px/1.15 "Playfair Display",Georgia,serif;margin:0 0 10px}
+h3{font-size:15px;margin:22px 0 10px;font-weight:600;display:flex;gap:8px;align-items:baseline}
+h3 small{color:var(--mut);font-weight:400}
+.btn{flex-shrink:0;white-space:nowrap;border:0;border-radius:999px;padding:11px 18px;min-height:44px;background:var(--wine2);color:var(--onpri);font-weight:600;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.gold{background:var(--sun);color:#1A0905}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.sm{padding:7px 13px;min-height:38px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.drop{border:2px dashed var(--line);border-radius:22px;padding:20px;display:flex;flex-wrap:wrap;gap:16px 22px;align-items:center;background:var(--card)}
+.drop.over{border-color:var(--gold)}
+.drop p{margin:0;color:var(--mut);font-size:14px;flex:1 1 240px}
+.tog{display:inline-flex;gap:8px;align-items:center;font-size:14px}
+.tog input{width:20px;height:20px;accent-color:var(--wine2)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px}
+.chip{flex:none;border:0;border-radius:999px;padding:8px 14px;min-height:40px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+.chip b{font-weight:600;opacity:.6;margin-left:4px}
+.search{flex:1 1 220px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:10px 16px;font-size:16px;min-height:44px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.card{border:0;background:var(--card);border-radius:18px;padding:8px 8px 10px;text-align:left;display:flex;flex-direction:column;gap:6px;box-shadow:0 1px 0 var(--line)}
+.ph{aspect-ratio:1;border-radius:13px;display:grid;place-items:center;background:radial-gradient(circle at 50% 38%,var(--card),var(--tile) 72%);overflow:hidden;position:relative}
+.ph img{position:absolute;inset:0;margin:auto;max-width:84%;max-height:84%;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(26,9,5,.16))}
+.ph .fav{position:absolute;top:6px;right:8px;color:light-dark(#4C050C,#94B1C8);font-size:16px}
+.nm{font-weight:600;font-size:14px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{font-size:13px;color:var(--mut);display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.queue{display:grid;gap:8px;margin-top:14px}
+.job{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:8px 12px}
+.job img{width:44px;height:44px;object-fit:cover;border-radius:9px}
+.job .t{flex:1;font-size:14px}
+.bar{height:6px;border-radius:3px;background:var(--tile);margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+.empty{text-align:center;padding:30px 10px;color:var(--mut)}
+.empty svg{width:min(320px,80%);height:auto}
+/* sheet */
+.veil{position:fixed;inset:0;background:rgba(26,9,5,.5);display:grid;place-items:end center;z-index:20;padding:0}
+.veil[hidden]{display:none}
+.sheet{background:var(--bg);width:min(720px,100%);max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px}
+@media(min-width:760px){.veil{place-items:center}.sheet{border-radius:24px}}
+.sheet .big{aspect-ratio:3/4}
+.fld{display:grid;gap:4px;font-size:13px;color:var(--mut);margin-bottom:10px}
+.fld input,.fld select{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;font-size:16px;color:var(--ink);min-height:44px}
+.ed{position:fixed;inset:0;z-index:25;background:var(--bg);display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.ed[hidden]{display:none!important}
+.edbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px max(3vw,14px);background:var(--wine);color:var(--on)}
+.edbar b{font:500 clamp(18px,4.8vw,23px)/1.1 "Playfair Display",Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.edbar .row{flex-wrap:nowrap;gap:6px}
+.edbar .btn.ghost{color:var(--on);box-shadow:inset 0 0 0 1.5px rgba(243,240,231,.45)}
+.edview{overflow:auto;display:flex;padding:14px;touch-action:none;min-height:0}
+.edview canvas{margin:auto;border-radius:10px;flex:none;touch-action:none;cursor:crosshair;box-shadow:0 2px 14px rgba(26,9,5,.18)}
+.edview.pan,.edview.pan canvas{touch-action:pan-x pan-y;cursor:grab}
+.bg-checker{background:repeating-conic-gradient(#d9d9d9 0 25%,#fff 0 50%) 0 0/18px 18px}.bg-white{background:#fff}.bg-black{background:#111}.bg-rose{background:#E3DFCE}
+.edtools{padding:12px max(3vw,14px) 18px;max-height:44vh;overflow:auto;border-top:1px solid var(--line)}
+@media(min-width:900px){.ed{grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto minmax(0,1fr)}.edbar{grid-column:1/-1}.edtools{max-height:none;border-top:0;border-left:1px solid var(--line)}}
+.edgrp{margin-bottom:16px}.edgrp h4{margin:0 0 8px;font-size:14px}
+.seg{display:inline-flex;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--line);padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;border-radius:999px;padding:7px 13px;min-height:38px;font-weight:600;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.rng{display:grid;grid-template-columns:5.2em minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-size:14px;margin:8px 0}
+.rng input{accent-color:var(--wine2);width:100%;height:32px}.rng output{text-align:right;font-variant-numeric:tabular-nums}
+.lzhint{margin:0 0 10px;font-size:15px}
+#lzC{cursor:crosshair}
+.edbusy{position:absolute;inset:auto 0 0 0;text-align:center;padding:8px;font-size:14px}
+#od{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important}
+.odbody{overflow:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:16px max(3vw,14px) 40px}
+@media(min-width:900px){.odbody{grid-template-columns:360px minmax(0,1fr)}}
+.odphoto{aspect-ratio:3/4;max-height:56vh;margin:0 auto 10px;border-radius:18px;background:var(--tile);overflow:hidden;display:grid;place-items:center;color:var(--mut);text-align:center;font-size:14px;padding:0}
+.odphoto>img{width:100%;height:100%;object-fit:cover}
+.tagGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:12px}
+.tag{border:0;background:var(--card);border-radius:14px;padding:6px;box-shadow:inset 0 0 0 1px var(--line);position:relative;text-align:left}
+.tag[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--wine2)}
+.tag[aria-pressed=true]::after{content:"✓";position:absolute;top:8px;left:10px;width:22px;height:22px;border-radius:50%;background:var(--sun);color:#1A0905;display:grid;place-items:center;font-size:13px;font-weight:700}
+.tag span{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+@media(max-width:600px){.dgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.dcard{border:0;background:var(--card);border-radius:18px;padding:8px;text-align:left;display:grid;gap:6px;align-content:start}
+.pic{aspect-ratio:3/4;border-radius:13px;overflow:hidden;background:var(--tile)}
+.pic>img{width:100%;height:100%;object-fit:cover}
+.collage{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:4px;padding:8px;height:100%}
+.collage img{width:100%;height:100%;object-fit:contain;min-height:0}
+.dthumbs{display:flex;gap:4px;flex-wrap:wrap}.dthumbs img{width:30px;height:30px;object-fit:contain;background:var(--tile);border-radius:7px;padding:2px}
+.dthumbs b{font-size:12px;color:var(--mut);align-self:center}
+.dmeta{font-size:13px;color:var(--mut)}.dcard b{font-size:14px}
+.worn{display:flex;gap:10px;overflow-x:auto;padding:4px 0 8px}
+.worn button{flex:none;width:86px;border:0;background:var(--card);border-radius:12px;padding:4px;box-shadow:inset 0 0 0 1px var(--line);font-size:12px;text-align:center}
+.worn .pic{border-radius:9px;margin-bottom:3px}
+.inspo{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;background:var(--card);border-radius:24px;padding:16px;margin-top:16px}
+@media(min-width:760px){.inspo{grid-template-columns:minmax(0,340px) minmax(0,1fr)}}
+.inspo .pic{max-height:70vh}
+.inspo h4{margin:0 0 10px;font:500 24px/1.2 "Playfair Display",Georgia,serif}
+.piece{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.piece .pd{font-size:14px}.piece .pd b{display:block;font-size:13px;color:var(--mut);font-weight:500}
+.pm{display:flex;gap:6px;align-items:center}
+.pm button{border:0;background:var(--tile);border-radius:10px;padding:3px;width:56px;height:56px;box-shadow:inset 0 0 0 1px var(--line)}
+.pm button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--wine2)}
+.pm button img{width:100%;height:100%;object-fit:contain}
+.pm .none{font-size:13px;color:var(--mut);max-width:180px}
+.pm .x{width:36px;height:36px;background:transparent;box-shadow:none;font-size:18px;color:var(--mut)}
+details.pickMore{margin-top:12px}details.pickMore summary{cursor:pointer;font-weight:600;font-size:14px;padding:8px 0}
+.gate{position:fixed;inset:0;z-index:40;background:linear-gradient(180deg,var(--wine) 0 46%,var(--bg) 46%);overflow:auto;display:grid;place-items:center;padding:24px 16px}
+.gatebox{width:min(440px,100%);background:var(--card);border-radius:28px;padding:28px 24px;box-shadow:0 18px 50px rgba(26,9,5,.25)}
+.gatebox h1{color:var(--ink);font-size:clamp(34px,8vw,46px)}
+.swatch{display:flex;gap:6px;margin:14px 0 18px}.swatch i{flex:1;height:10px;border-radius:5px}
+.gatebox form{margin-top:16px}.gatebox .btn{width:100%;margin-top:6px}
+.err{color:var(--bad)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:14px}
+@media(max-width:600px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.post{background:var(--card);border-radius:20px;padding:10px;display:grid;gap:6px;align-content:start}
+.post .pic{aspect-ratio:1;background:radial-gradient(circle at 50% 40%,var(--card),var(--tile) 75%)}
+.post .pic>img{object-fit:contain;padding:8%}
+.post b{font-size:15px}.price{font:500 20px/1.1 "Playfair Display",Georgia,serif;color:light-dark(#4C050C,#C9D8E7)}
+.pmeta{font-size:13px;color:var(--mut)}.pdesc{font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.badge{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--tile)}
+.badge.pending{background:#C9D8E7;color:#1A0905}.badge.approved{background:#94B1C8;color:#1A0905}.badge.rejected{background:#4C050C;color:#F3F0E7}.badge.sold{background:#1A0905;color:#E3DFCE}
+.pickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;max-height:260px;overflow:auto;padding:2px}
+/* dressing room */
+.room{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.room{grid-template-columns:400px minmax(0,1fr)}}
+.mirror{background:linear-gradient(180deg,var(--card),var(--tile));border-radius:28px;padding:16px;position:relative}
+.stage{isolation:isolate;position:relative;width:min(100%,360px);aspect-ratio:1/2;margin:auto;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%}
+.lyr{position:absolute;pointer-events:none;transform-origin:50% 50%;height:auto;-webkit-user-drag:none}
+.selbox{position:absolute;pointer-events:none;outline:2px dashed var(--wine2);outline-offset:2px;border-radius:6px;transform-origin:50% 50%}
+.mini .stage{width:100%}
+.ctl{background:var(--card);border-radius:18px;padding:14px;margin-top:12px}
+.ctl label:not(.btn){display:grid;grid-template-columns:5.5em 1fr;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.ctl input[type=range]{accent-color:var(--wine2);width:100%;height:32px}
+.picker{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 12px;scroll-snap-type:x proximity}
+.pick{flex:none;width:96px;border:0;background:var(--card);border-radius:14px;padding:6px;scroll-snap-align:start;box-shadow:inset 0 0 0 1px var(--line)}
+.pick[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--wine2)}
+.pick .ph{border-radius:10px}
+.pick span{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+.skins{display:flex;gap:8px}
+.skins button{width:34px;height:34px;border-radius:50%;border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.skins button[aria-pressed=true]{outline:3px solid var(--wine2);outline-offset:2px}
+.looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
+.look{background:var(--card);border-radius:18px;padding:10px;display:grid;gap:6px}
+.look .mini{background:var(--tile);border-radius:12px;padding:6px}
+.look b{font-size:14px}
+.looks>.note{grid-column:1/-1}
+/* suggestions */
+.sug{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));margin-top:16px}
+.outfit{background:var(--card);border-radius:22px;padding:14px;display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px}
+.outfit .mini{background:var(--tile);border-radius:14px;padding:4px;align-self:start}
+.outfit h4{margin:0 0 4px;font:500 21px/1.2 "Playfair Display",Georgia,serif}
+.outfit p{margin:0 0 8px;font-size:14px}
+.outfit .tip{color:var(--mut);font-size:13px}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.thumbs img{width:40px;height:40px;object-fit:contain;background:var(--tile);border-radius:8px;padding:3px}
+.note{font-size:13px;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:14px;font-size:14px;z-index:30;max-width:90vw;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:sp 1s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}.bar i{transition:none}}
+@media(max-width:600px){.tabs button{padding:12px 13px}.grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}.sheet{grid-template-columns:minmax(0,1fr)}.sheet .big{aspect-ratio:4/3}.stage{width:min(62vw,270px)}.outfit{grid-template-columns:88px minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="in">
+    <div>
+      <h1>Tủ đồ của tôi</h1>
+      <p class="sub">Chụp từng món, app tự tách nền và xếp vào đúng ngăn. Rồi phối đồ như chơi búp bê.</p>
+    </div>
+    <button class="acct" id="mode" type="button" aria-label="Tài khoản và nơi lưu tủ đồ">Đang mở tủ…</button>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-v="closet" aria-selected="true">Tủ đồ</button>
+    <button role="tab" data-v="room" aria-selected="false">Phòng thử đồ</button>
+    <button role="tab" data-v="ideas" aria-selected="false">Gợi ý phối</button>
+    <button role="tab" data-v="diary" aria-selected="false">Nhật ký</button>
+    <button role="tab" data-v="community" aria-selected="false" hidden id="tabCom">Cộng đồng</button>
+  </nav>
+</header>
+<main>
+  <section class="view" id="v-closet">
+    <div class="drop" id="drop">
+      <span class="row"><label class="btn gold" for="file">+ Chọn từ album</label><label class="btn ghost" for="fileCam">Chụp ảnh</label></span>
+      <input id="file" type="file" accept="image/*" multiple hidden><input id="fileCam" type="file" accept="image/*" capture="environment" hidden>
+      <p>Chọn nhiều ảnh cùng lúc được. Mẹo để nền sạch nhất: chụp từng món trên nền trơn, khác màu với món đồ (đồ sáng đặt trên nền tối), đủ sáng, không bóng đổ.</p>
+      <label class="tog"><input type="checkbox" id="autoBg" checked> Tự tách nền</label><label class="tog"><input type="checkbox" id="lassoOn" checked> Khoanh vùng trước khi tách</label>
+    </div>
+    <div class="queue" id="queue"></div>
+    <div class="row" style="margin-top:18px"><input class="search" id="q" type="search" placeholder="Tìm: sơ mi trắng, đi làm, màu be…" aria-label="Tìm trong tủ"></div>
+    <div class="chips" id="cats" role="toolbar" aria-label="Ngăn tủ"></div>
+    <div id="closetList"></div>
+  </section>
+
+  <section class="view" id="v-room" hidden>
+    <div class="room">
+      <div>
+        <div class="mirror"><div class="stage" id="stage"></div></div>
+        <div class="row" style="margin-top:12px;justify-content:center">
+          <button class="btn sm" id="saveLook">Lưu bộ này</button>
+          <button class="btn sm ghost" id="dlLook" hidden>Tải ảnh</button>
+          <button class="btn sm ghost" id="logLook">Ghi nhật ký</button>
+          <button class="btn sm ghost" id="clearLook">Cởi hết</button>
+        </div>
+      </div>
+      <div>
+        <h2>Chọn đồ mặc lên</h2>
+        <div class="chips" id="pcats"></div>
+        <div class="picker" id="picker"></div>
+        <div class="ctl" id="ctl"></div>
+        <div class="ctl">
+          <h3 style="margin-top:0">Búp bê của bạn</h3>
+          <div class="row">
+            <label class="btn sm ghost" for="faceFile">Ghép mặt từ album</label><label class="btn sm ghost" for="faceCam">Chụp selfie</label>
+            <input id="faceFile" type="file" accept="image/*" hidden><input id="faceCam" type="file" accept="image/*" capture="user" hidden>
+            <button class="btn sm ghost" id="faceDel" hidden>Bỏ ảnh mặt</button>
+          </div>
+          <p class="note">Chọn ảnh chân dung nhìn thẳng. Nền sẽ được tách, rồi bạn kéo và chỉnh cỡ cho khớp cổ.</p>
+          <div class="row"><span style="font-size:14px">Màu da</span><div class="skins" id="skins"></div></div>
+        </div>
+      </div>
+    </div>
+    <h3>Bộ đã lưu <small id="lookCount"></small></h3>
+    <div class="looks" id="looks"></div>
+  </section>
+
+  <section class="view" id="v-community" hidden>
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Cộng đồng pass đồ</h2><button class="btn gold" id="newPost">+ Đăng bán món đồ</button></div>
+    <p class="note" id="comNote">Món bạn không mặc nữa có thể tìm chủ mới ở đây. Bài đăng sẽ hiện sau khi quản trị viên duyệt.</p>
+    <div class="row"><div class="seg" id="comTabs"><button data-c="feed" aria-pressed="true">Đang bán</button><button data-c="mine" aria-pressed="false">Bài của tôi</button></div>
+      <input class="search" id="comQ" type="search" placeholder="Tìm: váy, size M, dưới 200k…" aria-label="Tìm trong cộng đồng"></div>
+    <div class="pgrid" id="comList"></div>
+  </section>
+
+  <section class="view" id="v-diary" hidden>
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Nhật ký thời trang</h2><button class="btn gold" id="newOotd">+ Thêm OOTD</button></div>
+    <p class="note">Lưu ảnh mặc đồ mỗi ngày và tag các món trong tủ. Mở một món đồ sẽ thấy lại những lần bạn đã mặc nó để lấy ý tưởng phối.</p>
+    <div class="row"><input class="search" id="dq" type="search" placeholder="Tìm theo ghi chú, dịp, tên món…" aria-label="Tìm trong nhật ký"></div>
+    <div id="diaryList"></div>
+  </section>
+
+  <section class="view" id="v-ideas" hidden>
+    <div class="seg" id="ideaMode" style="margin-bottom:16px"><button data-m="occ" aria-pressed="true">Theo dịp &amp; thời tiết</button><button data-m="insp" aria-pressed="false">Theo ảnh mẫu</button></div>
+    <div id="insp" hidden>
+      <h2>Phối theo ảnh mẫu</h2>
+      <div class="drop">
+        <span class="row"><label class="btn gold" for="inspFile">+ Ảnh mẫu từ album</label><label class="btn ghost" for="inspCam">Chụp ảnh</label></span><input id="inspFile" type="file" accept="image/*" hidden><input id="inspCam" type="file" accept="image/*" capture="environment" hidden>
+        <p>Ảnh outfit bạn thích từ Pinterest, Instagram, tạp chí… Claude nhìn ảnh và tìm những món tương tự đang có trong tủ của bạn.</p>
+      </div>
+      <div id="inspCur"></div>
+      <h3>Ảnh mẫu đã lưu <small id="inspCount"></small></h3>
+      <div class="dgrid" id="inspList"></div>
+    </div>
+    <div id="occBox">
+    <h2>Hôm nay mặc gì?</h2>
+    <p class="note" style="margin-top:0">Chọn một hoặc nhiều dịp và thời tiết, app sẽ ghép đồ có sẵn trong tủ của bạn.</p>
+    <div class="chips" id="occ"></div>
+    <div class="chips" id="wx"></div>
+    <div class="row">
+      <input class="search" id="wish" placeholder="Muốn thêm gì không? Ví dụ: muốn mặc màu sáng, tránh giày cao gót" aria-label="Ghi chú thêm">
+      <button class="btn gold" id="go">Gợi ý cho tôi</button>
+      <button class="btn ghost" id="stop" hidden>Dừng</button>
+    </div>
+    <p class="note" id="aiNote"></p>
+    <div class="sug" id="sug"></div>
+    </div>
+  </section>
+</main>
+
+<div class="veil" id="veil" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Chi tiết món đồ"></div></div>
+<div class="ed" id="ed" hidden role="dialog" aria-modal="true" aria-label="Chỉnh ảnh món đồ">
+  <div class="edbar"><b>Chỉnh ảnh</b><span class="row"><button class="btn sm ghost" id="edCancel">Hủy</button><button class="btn sm gold" id="edSave">Lưu ảnh</button></span></div>
+  <div class="edview bg-checker" id="edView"><canvas id="edC"></canvas></div>
+  <div class="edtools">
+    <div class="edgrp"><h4>Xoay cho đúng chiều</h4>
+      <div class="row"><button class="btn sm ghost" id="edL">↺ 90°</button><button class="btn sm ghost" id="edR">↻ 90°</button><button class="btn sm ghost" id="edFlip">Lật ngang</button><button class="btn sm ghost" id="edAuto">Tự căn thẳng</button></div>
+      <label class="rng">Nghiêng<input type="range" id="edTilt" min="-45" max="45" step="0.5" value="0"><output id="edTiltV">0°</output></label>
+    </div>
+    <div class="edgrp"><h4>Làm sạch nền</h4>
+      <div class="seg" id="edTool"><button data-t="erase" aria-pressed="true">Tẩy</button><button data-t="restore" aria-pressed="false">Khôi phục</button><button data-t="lkeep" aria-pressed="false">Khoanh giữ</button><button data-t="ldel" aria-pressed="false">Khoanh xoá</button><button data-t="pan" aria-pressed="false">Di chuyển</button></div>
+      <label class="rng">Cỡ cọ<input type="range" id="edSize" min="4" max="120" step="1" value="28"><output id="edSizeV">28</output></label>
+      <div class="row"><button class="btn sm ghost" id="edUndo">Hoàn tác</button><button class="btn sm ghost" id="edClean">Làm sạch tự động</button><button class="btn sm ghost" id="edFill">Lấp kín bên trong</button><button class="btn sm ghost" id="edRedo">Tách nền lại</button></div>
+      <p class="note" id="edNote">“Khoanh giữ”: vẽ vòng quanh món đồ để xoá sạch mọi thứ bên ngoài. “Khoanh xoá”: khoanh mảng nền thừa để xoá. Tẩy chỗ thừa, Khôi phục chỗ lỡ tay xoá.</p>
+    </div>
+    <div class="edgrp"><h4>Xem</h4>
+      <div class="row"><div class="seg" id="edBg"><button data-b="checker" aria-pressed="true">Caro</button><button data-b="white" aria-pressed="false">Trắng</button><button data-b="black" aria-pressed="false">Đen</button><button data-b="rose" aria-pressed="false">Kem</button></div>
+      <div class="seg"><button id="edZo" aria-label="Thu nhỏ">−</button><button id="edZv" aria-label="Về vừa khung">100%</button><button id="edZi" aria-label="Phóng to">+</button></div></div>
+    </div>
+  </div>
+</div>
+<div class="ed" id="lz" hidden role="dialog" aria-modal="true" aria-label="Khoanh vùng món đồ">
+  <div class="edbar"><b id="lzT">Khoanh món đồ</b><span class="row"><button class="btn sm ghost" id="lzDrop">Bỏ ảnh</button><button class="btn sm gold" id="lzGo" disabled>Tách nền</button></span></div>
+  <div class="edview bg-checker" id="lzView"><canvas id="lzC"></canvas></div>
+  <div class="edtools">
+    <p class="lzhint" id="lzHint">Vẽ một vòng quanh món đồ cần GIỮ LẠI, không cần sát mép. Mọi thứ ngoài vòng sẽ bị xoá, app chỉ tìm mép món đồ ở bên trong vòng.</p>
+    <div class="row"><button class="btn sm ghost" id="lzL">↺ 90°</button><button class="btn sm ghost" id="lzR">↻ 90°</button><button class="btn sm ghost" id="lzClear">Vẽ lại</button><button class="btn sm ghost" id="lzPeek" disabled>Xem ảnh gốc</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn sm ghost" id="lzAuto">Tự động, không khoanh</button><label class="tog"><input type="checkbox" id="lzAll"> Các ảnh còn lại cũng tự động</label></div>
+  </div>
+</div>
+<div class="ed" id="od" hidden role="dialog" aria-modal="true" aria-label="Nhật ký trang phục">
+  <div class="edbar"><b id="odT">OOTD mới</b><span class="row"><button class="btn sm ghost" id="odDel" hidden>Xóa</button><button class="btn sm ghost" id="odCancel">Hủy</button><button class="btn sm gold" id="odSave">Lưu</button></span></div>
+  <div class="odbody">
+    <div>
+      <div class="odphoto" id="odPhoto"></div>
+      <div class="row"><label class="btn sm ghost" for="odFile">Chọn từ album</label><label class="btn sm ghost" for="odCam">Chụp ảnh</label><input id="odFile" type="file" accept="image/*" hidden><input id="odCam" type="file" accept="image/*" capture="environment" hidden><button class="btn sm ghost" id="odNoPhoto" hidden>Bỏ ảnh</button></div>
+      <label class="fld" style="margin-top:12px">Ngày mặc<input type="date" id="odDate"></label>
+      <div class="fld">Dịp (chọn được nhiều)<div class="chips" id="odOcc"></div></div>
+      <label class="fld">Ghi chú<input id="odNote" maxlength="200" placeholder="Ví dụ: đi họp khách hàng, được khen đẹp"></label>
+    </div>
+    <div>
+      <div class="row" style="justify-content:space-between"><h3 style="margin:0">Tag món trong tủ <small id="odCount"></small></h3><button class="btn sm gold" id="odAI" hidden>Claude nhận diện món</button></div>
+      <div class="chips" id="odCats" style="margin-top:8px"></div>
+      <input class="search" id="odQ" type="search" placeholder="Tìm món để tag…" aria-label="Tìm món" style="width:100%">
+      <div class="tagGrid" id="odItems"></div>
+    </div>
+  </div>
+</div>
+<div class="gate" id="gate" hidden>
+  <div class="gatebox">
+    <h1>Tủ đồ của tôi</h1>
+    <div class="swatch" aria-hidden="true"><i style="background:#E3DFCE"></i><i style="background:#C9D8E7"></i><i style="background:#94B1C8"></i><i style="background:#4C050C"></i><i style="background:#1A0905"></i></div>
+    <div id="gateAuth">
+      <p class="note" style="margin:0">Tủ đồ online của riêng bạn: chụp đồ, tự tách nền, phối như chơi búp bê, nhật ký OOTD và cộng đồng pass đồ.</p>
+      <div class="seg" id="gateTabs" style="margin-top:16px"><button type="button" data-g="login" aria-pressed="true">Đăng nhập</button><button type="button" data-g="signup" aria-pressed="false">Tạo tài khoản</button></div>
+      <form id="gateForm" novalidate>
+        <label class="fld" id="gName" hidden>Tên của bạn<input name="name" autocomplete="name" maxlength="60"></label>
+        <label class="fld">Email<input name="email" type="email" autocomplete="email" inputmode="email"></label>
+        <label class="fld">Mật khẩu<input name="password" type="password" autocomplete="current-password"></label>
+        <details id="gCode" hidden><summary class="note" style="cursor:pointer">Tôi có mã quản trị</summary><label class="fld">Mã quản trị<input name="setupCode" autocomplete="off"></label></details>
+        <p class="note err" id="gateMsg" role="alert"></p>
+        <button class="btn" type="submit" id="gateGo">Đăng nhập</button>
+      </form>
+    </div>
+    <div id="gateWait" hidden>
+      <h2 style="margin-top:6px">Tài khoản đang chờ duyệt</h2>
+      <p id="gateWaitTxt">Quản trị viên sẽ duyệt tài khoản của bạn sớm. Khi được duyệt, bạn đăng nhập lại là dùng được ngay.</p>
+      <div class="row"><button class="btn" type="button" id="gateRecheck">Kiểm tra lại</button><button class="btn ghost" type="button" id="gateOut">Đăng xuất</button></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hexOk=h=>/^#[0-9a-f]{6}$/i.test(h||'')?h:'#cccccc';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const CATS=[['ao','Áo'],['quan','Quần'],['vay','Váy đầm'],['chanvay','Chân váy'],['aokhoac','Áo khoác'],['giay','Giày dép'],['tui','Túi'],['phukien','Phụ kiện'],['khac','Khác']];
+const CATN=Object.fromEntries(CATS);
+const ACCS=[['mu','Mũ'],['kinh','Kính'],['vongco','Vòng cổ'],['khuyentai','Khuyên tai'],['thatlung','Thắt lưng'],['khac','Khác']];
+const STYLES=['công sở','thanh lịch','dạo phố','năng động','nữ tính','cá tính','tối giản','dự tiệc','thể thao','vintage','boho','ở nhà'];
+const SKINS=['#f6d7c3','#e9bf9f','#d19c76','#a86f4c','#6f4630'];
+const OCC=[['lam','Đi làm',['công sở','thanh lịch','tối giản']],['choi','Đi chơi',['dạo phố','năng động','cá tính']],['hen','Hẹn hò',['nữ tính','thanh lịch']],['tiec','Dự tiệc',['dự tiệc','thanh lịch','nữ tính']],['dulich','Du lịch',['năng động','boho','dạo phố']],['nha','Ở nhà',['ở nhà','tối giản','thể thao']]];
+const WX=[['nong','Nóng'],['mat','Mát'],['lanh','Lạnh'],['mua','Mưa']];
+
+const st={items:new Map(),looks:new Map(),ootd:new Map(),inspo:new Map(),profile:{id:'profile',kind:'profile',skin:SKINS[1],face:null},
+  filter:'all',q:'',pcat:'ao',occs:new Set(['lam']),wx:'nong',jobs:[],sel:null,
+  doll:[]};
+try{const d=JSON.parse(localStorage.getItem('tudo-doll')||'[]');if(Array.isArray(d))st.doll=d}catch{}
+const saveDoll=()=>{try{localStorage.setItem('tudo-doll',JSON.stringify(st.doll))}catch{}};
+
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)}
+
+/* ---------- storage: Claude account (db+assets) or this browser (IndexedDB) ---------- */
+const S={who:'',why:'',mode:'loading',col:null,assets:null,idb:null,urls:new Map(),downloads:null};
+function idbOpen(){return new Promise((res,rej)=>{const r=indexedDB.open('tudo-v1',1);r.onupgradeneeded=()=>{r.result.createObjectStore('docs',{keyPath:'id'});r.result.createObjectStore('blobs')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function idbDo(store,mode,fn){return new Promise((res,rej)=>{const t=S.idb.transaction(store,mode);const q=fn(t.objectStore(store));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})}
+function idbAll(store){return new Promise((res,rej)=>{const out=[];const t=S.idb.transaction(store);const c=t.objectStore(store).openCursor();c.onsuccess=()=>{const k=c.result;if(k){out.push([k.key,k.value]);k.continue()}else res(out)};c.onerror=()=>rej(c.error)})}
+function ingest(doc){if(!doc||!doc.id)return;if(doc.kind==='item')st.items.set(doc.id,doc);else if(doc.kind==='look')st.looks.set(doc.id,doc);else if(doc.kind==='ootd')st.ootd.set(doc.id,doc);else if(doc.kind==='inspo')st.inspo.set(doc.id,doc);else if(doc.kind==='profile')st.profile={...st.profile,...doc}}
+async function saveDoc(doc){ingest(doc);
+  if(S.mode==='server'){try{await queued(()=>API('/api/state',{method:'POST',body:JSON.stringify({op:'put',doc})}))}catch(e){toast(e.message||'Chưa lưu được, thử lại nhé.');throw e}return}
+  if(S.mode==='cloud'){try{await S.col.doc(doc.id).set(doc)}catch(e){toast(e&&e.code==='quota_exceeded'?'Tủ đã đầy dung lượng lưu trữ.':'Chưa lưu được, thử lại nhé.');throw e}}
+  else if(S.idb){await idbDo('docs','readwrite',s=>s.put(doc))}}
+async function delDoc(id){st.items.delete(id);st.looks.delete(id);st.ootd.delete(id);st.inspo.delete(id);
+  if(S.mode==='server'){await queued(()=>API('/api/state',{method:'POST',body:JSON.stringify({op:'del',id})})).catch(e=>toast(e.message));return}
+  if(S.mode==='cloud')await S.col.doc(id).delete().catch(()=>{});else if(S.idb)await idbDo('docs','readwrite',s=>s.delete(id))}
+async function putImage(blob){
+  if(S.mode==='server'){const d=await API('/api/img',{method:'POST',body:blob,headers:{'content-type':blob.type||'image/png'}});return d.ref}
+  if(S.mode==='cloud'){const r=await S.assets.upload(blob);return 'a:'+r.id}
+  const k=uid();if(S.idb)await idbDo('blobs','readwrite',s=>s.put(blob,k));S.urls.set('l:'+k,URL.createObjectURL(blob));return 'l:'+k}
+async function delImage(ref){if(!ref)return;try{
+  if(ref.startsWith('s:')&&S.mode==='server'){await fetch('/api/img?p='+encodeURIComponent(ref.slice(2)),{method:'DELETE'});return}
+  if(ref.startsWith('a:')&&S.assets)await S.assets.delete(ref.slice(2));
+  else if(ref.startsWith('l:')&&S.idb)await idbDo('blobs','readwrite',s=>s.delete(ref.slice(2)))}catch{}}
+const imgUrl=ref=>!ref?'':ref.startsWith('s:')?'/api/img?p='+encodeURIComponent(ref.slice(2)):ref.startsWith('a:')?'/_blob/'+encodeURIComponent(ref.slice(2)):(S.urls.get(ref)||'');
+
+/* ---------- website mode (Vercel): accounts, server storage, server AI ---------- */
+async function API(path,opt={}){const isJSON=typeof opt.body==='string';
+  const r=await fetch(path,{credentials:'same-origin',...opt,headers:{...(isJSON?{'content-type':'application/json'}:{}),...(opt.headers||{})}});
+  let d=null;try{d=await r.json()}catch{}if(!r.ok){const e=new Error(d&&d.error||('Lỗi '+r.status));e.status=r.status;throw e}return d}
+let wq=Promise.resolve();const queued=fn=>{const p=wq.then(fn,fn);wq=p.catch(()=>{});return p};
+function parseReply(t){t=String(t||'').trim();try{return JSON.parse(t)}catch{}const m=t.match(/```(?:json)?\s*([\s\S]*?)```/);if(m){try{return JSON.parse(m[1])}catch{}}
+  const i=[t.indexOf('{'),t.indexOf('[')].filter(k=>k>=0).sort((a,b)=>a-b)[0],j=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));
+  if(i!==undefined&&j>i){try{return JSON.parse(t.slice(i,j+1))}catch{}}throw{code:'invalid_json',text:t}}
+const serverAI={async json(prompt,opts={}){const images=[];for(const b of [].concat(opts.images||[])){const c=await fileToCanvas(b,1280);images.push(c.toDataURL('image/jpeg',.85))}
+    let r;try{r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompt,images,tier:opts.modelTier==='quick'?'quick':'default'}),signal:opts.signal})}
+    catch(e){throw{code:e&&e.name==='AbortError'?'cancelled':'upstream_error'}}
+    const d=await r.json().catch(()=>({}));if(!r.ok)throw{code:r.status===429?'rate_limited':r.status===401?'session_expired':'upstream_error',message:d.error};return parseReply(d.text)},
+  async limits(){return{images:{maxCount:4}}}};
+function showGate(mode){$('#gate').hidden=false;$('#gateAuth').hidden=mode==='wait';$('#gateWait').hidden=mode!=='wait';
+  if(mode==='wait'){const u=S.user||{};$('#gateWaitTxt').textContent=u.status==='blocked'?'Tài khoản này đang bị khoá. Liên hệ quản trị viên nếu bạn nghĩ đây là nhầm lẫn.':u.status==='rejected'?'Tài khoản chưa được chấp nhận. Liên hệ quản trị viên để biết thêm nhé.':'Chào '+(u.name||'bạn')+'! Quản trị viên sẽ duyệt tài khoản của bạn sớm. Bấm “Kiểm tra lại” sau ít phút.'}}
+let gMode='login';
+function setGate(m){gMode=m;for(const b of $('#gateTabs').children)b.setAttribute('aria-pressed',b.dataset.g===m);$('#gName').hidden=m!=='signup';$('#gCode').hidden=m!=='signup';
+  $('#gateGo').textContent=m==='signup'?'Tạo tài khoản':'Đăng nhập';$('#gateForm').password.autocomplete=m==='signup'?'new-password':'current-password';$('#gateMsg').textContent=''}
+$('#gateTabs').onclick=e=>{const b=e.target.closest('[data-g]');if(b)setGate(b.dataset.g)};
+$('#gateForm').onsubmit=async e=>{e.preventDefault();const f=e.target,b=$('#gateGo');b.disabled=true;$('#gateMsg').textContent='';
+  try{const d=await API('/api/auth',{method:'POST',body:JSON.stringify({a:gMode,name:f.name.value,email:f.email.value,password:f.password.value,setupCode:f.setupCode.value})});
+    S.user=d.user;f.password.value='';await afterLogin()}catch(err){$('#gateMsg').textContent=err.message}b.disabled=false};
+$('#gateRecheck').onclick=async()=>{try{const me=await API('/api/auth?a=me');S.user=me.user;S.settings=me.settings;if(!me.user)return showGate('login');await afterLogin()}catch(e){toast(e.message)}};
+async function logout(){try{await API('/api/auth',{method:'POST',body:JSON.stringify({a:'logout'})})}catch{}location.reload()}
+$('#gateOut').onclick=logout;
+async function afterLogin(){const u=S.user;if(!u)return showGate('login');
+  if(u.role!=='admin'&&u.status!=='approved')return showGate('wait');
+  $('#gate').hidden=true;S.mode='server';$('#mode').textContent='Đang mở tủ…';
+  const d=await API('/api/state');st.items.clear();st.looks.clear();st.ootd.clear();st.inspo.clear();for(const doc of d.docs||[])ingest(doc);
+  $('#mode').textContent='Tủ đồ của '+(u.name||'bạn')+(u.role==='admin'?' · quản trị':'');
+  S.downloads={async save({filename,data}){const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}};
+  $('#dlLook').hidden=false;AI.s=serverAI;AI.img=true;AI.maxImg=4;AI.off=false;renderIdeasNote();
+  $('#tabCom').hidden=false;renderAll()}
+async function initStore(){
+  if(!window.claude){try{const me=await API('/api/auth?a=me');S.server=true;S.user=me.user;S.settings=me.settings||{};
+      if(!me.user){showGate('login');return}await afterLogin();return}catch(e){if(S.server||(e.status&&e.status!==404)){S.server=true;showGate('login');$('#gateMsg').textContent='Máy chủ đang bận: '+e.message;return}}}
+  let db=null,user=null,assets=null;
+  if(window.claude){try{[db,user,assets]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('assets')]);S.downloads=await claude.use('downloads')}catch{}}
+  let id=null;try{id=user?await user.id():null}catch{}
+  try{const me=user?await user.me():null;S.who=me&&me.name||''}catch{}
+  S.why=!window.claude?'outside':!id?'signedout':!assets?'viewer':'';
+  if(db&&assets&&id){
+    S.mode='cloud';S.assets=assets;S.col=db.collection('data/users/'+id);
+    $('#mode').textContent='Đang mở tủ từ tài khoản Claude…';
+    const timer=setTimeout(()=>{$('#mode').textContent='Chưa kết nối được kho lưu, đang thử lại…'},10000);
+    S.col.onSnapshot(snap=>{
+      if(!snap.metadata.fromCache){clearTimeout(timer);$('#mode').textContent='Tủ đồ riêng của '+(S.who||'bạn')+' · tài khoản'}
+      st.items.clear();st.looks.clear();st.ootd.clear();st.inspo.clear();for(const d of snap.docs)ingest(d.data());renderAll()},
+      ()=>{clearTimeout(timer);$('#mode').textContent='Mất kết nối kho lưu. Tải lại trang để thử lại.'});
+  }else{
+    S.mode='local';
+    try{S.idb=await idbOpen();
+      for(const [k,b] of await idbAll('blobs'))S.urls.set('l:'+k,URL.createObjectURL(b));
+      for(const [,d] of await idbAll('docs'))ingest(d);
+      $('#mode').textContent=S.why==='viewer'?'Quyền chỉ xem · đồ lưu trên máy này':'Lưu trên trình duyệt này · tài khoản';
+    }catch{S.idb=null;$('#mode').textContent='Trình duyệt không cho lưu: đồ sẽ mất khi đóng trang'}
+    renderAll();
+  }
+  $('#dlLook').hidden=!S.downloads;
+}
+
+/* ---------- Claude (classify + suggest) ---------- */
+const AI={s:null,img:false,off:false};
+const aiReady=(async()=>{if(!window.claude)return;try{const s=await claude.use('sample');if(!s)return;AI.s=s;const l=await s.limits().catch(()=>null);AI.img=!!(l&&l.images);AI.maxImg=l&&l.images?l.images.maxCount||1:0}catch{}})().then(()=>renderIdeasNote());
+const aiDead=e=>['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed','images_unavailable'].includes(e&&e.code);
+
+async function classify(png,hex){
+  const fb=heurClassify(png,hex);
+  if(!AI.s||!AI.img||AI.off)return fb;
+  try{
+    const jpg=await toJpeg(png,640);
+    const r=await AI.s.json(`Ảnh là MỘT món đồ thời trang (đã tách nền, đặt trên nền trắng). Hãy nhận diện và trả về DUY NHẤT một JSON object dạng:
+{"cat":"ao|quan|vay|chanvay|aokhoac|giay|tui|phukien|khac","type":"loại cụ thể bằng tiếng Việt, vd: áo sơ mi, áo thun, áo len, quần jeans ống rộng, quần tây, đầm suông, chân váy chữ A, giày cao gót, sneaker, túi đeo chéo, mũ, kính, vòng cổ","name":"tên ngắn 2-5 từ, vd: Sơ mi lụa trắng","colors":["tối đa 3 màu chính, tiếng Việt"],"style":["tối đa 3 từ trong danh sách: ${STYLES.join(', ')}"],"season":"quanh năm|nóng|lạnh","acc":"mu|kinh|vongco|khuyentai|thatlung|khac hoặc null nếu không phải phụ kiện","xoay":0}
+Quy ước: vay = váy liền/đầm; chanvay = chân váy; aokhoac = áo khoác, blazer, cardigan mặc ngoài. Nếu không phải đồ thời trang thì cat = "khac".
+"xoay" là số độ cần xoay ảnh THEO CHIỀU KIM ĐỒNG HỒ để món đồ đứng đúng chiều như khi treo hoặc đặt bình thường (áo: cổ ở trên; quần, chân váy: cạp ở trên; váy đầm: cổ/vai ở trên; giày: đế ở dưới, nhìn ngang; túi: quai ở trên). Chỉ dùng 0, 90, 180 hoặc 270.`,{images:[jpg],modelTier:'quick'});
+    if(!r||typeof r!=='object')return fb;
+    const cat=CATN[r.cat]?r.cat:fb.cat;
+    return{cat,type:String(r.type||fb.type).slice(0,40),name:String(r.name||fb.name).slice(0,50),
+      colors:(Array.isArray(r.colors)?r.colors:fb.colors).map(String).slice(0,3),
+      style:(Array.isArray(r.style)?r.style:[]).map(String).filter(x=>STYLES.includes(x)).slice(0,3),
+      season:['quanh năm','nóng','lạnh'].includes(r.season)?r.season:'quanh năm',
+      acc:cat==='phukien'&&ACCS.some(a=>a[0]===r.acc)?r.acc:(cat==='phukien'?'khac':null),ai:true,xoay:[90,180,270].includes(+r.xoay)?+r.xoay:0};
+  }catch(e){if(aiDead(e))AI.off=true;else if(e&&e.code==='rate_limited')toast('Claude đang bận, món này tạm phân loại tự động.');return fb}
+}
+function heurClassify(png,hex){
+  const r=png.height/png.width;const cat=r>1.75?'quan':r<0.75?'giay':'ao';const cn=colorName(hex);
+  return{cat,type:CATN[cat].toLowerCase(),name:CATN[cat]+' '+cn,colors:[cn],style:[],season:'quanh năm',acc:null,ai:false};
+}
+
+/* ---------- image helpers ---------- */
+const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
+async function fileToCanvas(blob,max){const u=URL.createObjectURL(blob);try{const i=await loadImg(u);const s=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c}finally{URL.revokeObjectURL(u)}}
+const toBlob=(c,t='image/png',q)=>new Promise(r=>c.toBlob(r,t,q));
+async function toJpeg(c,max){const s=Math.min(1,max/Math.max(c.width,c.height));const o=document.createElement('canvas');o.width=Math.round(c.width*s);o.height=Math.round(c.height*s);const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);x.drawImage(c,0,0,o.width,o.height);return toBlob(o,'image/jpeg',.85)}
+/* ---------- cutout core: original photo + alpha mask -> clean PNG ---------- */
+const newCanvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const getData=c=>c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,c.width,c.height);
+const hexRgb=h=>{const n=parseInt(hexOk(h).slice(1),16);return[n>>16&255,n>>8&255,n&255]};
+function comps(m,w,h,test){const n=w*h,lab=new Int32Array(n),stk=new Int32Array(n),sizes=[0],edge=[false];let nl=0;
+  for(let p0=0;p0<n;p0++){if(lab[p0]||!test(m[p0]))continue;nl++;let sp=0,cnt=0,tb=false;stk[sp++]=p0;lab[p0]=nl;
+    while(sp){const p=stk[--sp];cnt++;const y=(p/w)|0,i=p-y*w;if(i===0||y===0||i===w-1||y===h-1)tb=true;
+      if(i>0&&!lab[p-1]&&test(m[p-1])){lab[p-1]=nl;stk[sp++]=p-1}if(i<w-1&&!lab[p+1]&&test(m[p+1])){lab[p+1]=nl;stk[sp++]=p+1}
+      if(y>0&&!lab[p-w]&&test(m[p-w])){lab[p-w]=nl;stk[sp++]=p-w}if(y<h-1&&!lab[p+w]&&test(m[p+w])){lab[p+w]=nl;stk[sp++]=p+w}}
+    sizes.push(cnt);edge.push(tb)}
+  return{lab,sizes,edge}}
+/* clean a mask: fade haze that matches the background colour, harden soft edges, drop stray specks, fill pin-holes.
+   Returns the background colour so edge pixels can be un-mixed from it later. */
+function refineMask(src,m,w,h){const d=src.data,n=w*h;let bg=null;
+  const rs=[],gs=[],bs=[];const step=Math.max(1,(n/30000)|0);
+  for(let p=0;p<n;p+=step)if(m[p]<12){rs.push(d[p*4]);gs.push(d[p*4+1]);bs.push(d[p*4+2])}
+  if(rs.length>60){const med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];const B=[med(rs),med(gs),med(bs)];
+    let sum=0;for(let i=0;i<rs.length;i++)sum+=Math.hypot(rs[i]-B[0],gs[i]-B[1],bs[i]-B[2]);const spread=sum/rs.length;
+    bg='#'+B.map(v=>v.toString(16).padStart(2,'0')).join('');
+    let ox=0,oy=0,oz=0,on=0;for(let p=0;p<n;p+=step)if(m[p]>220){ox+=d[p*4];oy+=d[p*4+1];oz+=d[p*4+2];on++}
+    const tol=Math.max(24,spread*2.6),t2=tol*tol,objFar=on>50&&Math.hypot(ox/on-B[0],oy/on-B[1],oz/on-B[2])>tol*1.8;
+    if(spread<30&&objFar){
+      for(let p=0;p<n;p++){if(m[p]>=150)continue;const k=p*4,a=d[k]-B[0],b=d[k+1]-B[1],c=d[k+2]-B[2],dd=a*a+b*b+c*c;if(dd<t2)m[p]=(m[p]*dd/t2)|0}}}
+  for(let p=0;p<n;p++){const a=m[p];if(a<=40)m[p]=0;else if(a>=215)m[p]=255;else{const t=(a-40)/175;m[p]=(t*t*(3-2*t)*255)|0}}
+  /* choke the outer pixel ring a little so no light/dark halo from the old background is left on the edge */
+  {const t=m.slice();for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const p=y*w+x;if(t[p]&&(t[p-1]===0||t[p+1]===0||t[p-w]===0||t[p+w]===0))m[p]=t[p]>>1}}
+  const C=comps(m,w,h,v=>v>64);let area=0;
+  if(C.sizes.length>2){const mx=Math.max(...C.sizes);const keep=C.sizes.map(z=>z>=mx*.03);let K=new Uint8Array(n);
+    for(let p=0;p<n;p++)K[p]=C.lab[p]&&keep[C.lab[p]]?1:0;
+    for(let it=0;it<2;it++){const D=K.slice();for(let p=0;p<n;p++)if(!K[p]){const y=(p/w)|0,i=p-y*w;if((i>0&&K[p-1])||(i<w-1&&K[p+1])||(y>0&&K[p-w])||(y<h-1&&K[p+w]))D[p]=1}K=D}
+    for(let p=0;p<n;p++)if(!K[p])m[p]=0}
+  for(let p=0;p<n;p++)if(m[p]>64)area++;
+  const H=comps(m,w,h,v=>v<=64);for(let p=0;p<n;p++){const l=H.lab[p];if(l&&!H.edge[l]&&H.sizes[l]<area*.002)m[p]=255}
+  return bg}
+/* RGBA canvas: photo colours with the mask as alpha; semi-transparent edge pixels are un-mixed from the background colour */
+function buildWork(od,m,bgHex){const w=od.width,h=od.height;const id=new ImageData(new Uint8ClampedArray(od.data),w,h),d=id.data;const B=bgHex?hexRgb(bgHex):null;
+  for(let p=0;p<w*h;p++){const a=m[p],k=p*4;if(B&&a>0&&a<250){const f=a/255;d[k]=(d[k]-(1-f)*B[0])/f;d[k+1]=(d[k+1]-(1-f)*B[1])/f;d[k+2]=(d[k+2]-(1-f)*B[2])/f}d[k+3]=a}
+  /* edge colour bleed: the 2-pixel rim takes the colour of the item just inside it, so no old-background tint survives on the edge */
+  const ring=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=y*w+x;if(!m[p])continue;
+    let r=0;for(let dy=-2;dy<=2&&!r;dy++)for(let dx=-2;dx<=2;dx++){const yy=y+dy,xx=x+dx;if(yy<0||xx<0||yy>=h||xx>=w||m[yy*w+xx]<128){r=1;break}}ring[p]=r}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=y*w+x;if(!ring[p])continue;let R=0,G=0,Bb=0,c=0;
+    for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const yy=y+dy,xx=x+dx;if(yy<0||xx<0||yy>=h||xx>=w)continue;const q=yy*w+xx;if(m[q]===255&&!ring[q]){R+=d[q*4];G+=d[q*4+1];Bb+=d[q*4+2];c++}}
+    if(c){const k=p*4;d[k]=R/c;d[k+1]=G/c;d[k+2]=Bb/c}}
+  const c=newCanvas(w,h);c.getContext('2d').putImageData(id,0,0);return c}
+function rotated(c,rot,flip){const r=(rot||0)*Math.PI/180,cs=Math.abs(Math.cos(r)),sn=Math.abs(Math.sin(r));
+  const W=Math.max(1,Math.round(c.width*cs+c.height*sn)),H=Math.max(1,Math.round(c.width*sn+c.height*cs));const o=newCanvas(W,H),x=o.getContext('2d');
+  x.imageSmoothingQuality='high';x.translate(W/2,H/2);x.rotate(r);x.scale(flip?-1:1,1);x.drawImage(c,-c.width/2,-c.height/2);return o}
+function crop(c,max){const d=getData(c).data,w=c.width,h=c.height;let t=h,l=w,b=-1,r=-1;
+  for(let y=0;y<h;y++)for(let i=0;i<w;i++)if(d[(y*w+i)*4+3]>96){if(y<t)t=y;if(y>b)b=y;if(i<l)l=i;if(i>r)r=i}
+  if(b<0){t=0;l=0;b=h-1;r=w-1}const p=3;l=Math.max(0,l-p);t=Math.max(0,t-p);r=Math.min(w-1,r+p);b=Math.min(h-1,b+p);
+  const cw=r-l+1,ch=b-t+1,s=Math.min(1,max/Math.max(cw,ch));const o=newCanvas(Math.max(1,Math.round(cw*s)),Math.max(1,Math.round(ch*s)));
+  const x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,l,t,cw,ch,0,0,o.width,o.height);return o}
+const finalize=(od,m,bg,rot,flip,max=1000)=>crop(rotated(buildWork(od,m,bg),rot,flip),max);
+function maskCanvas(m,w,h){const id=new ImageData(w,h),d=id.data;for(let p=0;p<w*h;p++){const k=p*4;d[k]=d[k+1]=d[k+2]=m[p];d[k+3]=255}const c=newCanvas(w,h);c.getContext('2d').putImageData(id,0,0);return c}
+/* small automatic straightening for long items (pants, dresses, skirts upright; shoes level) */
+function tilt(m,w,h,cat,rot){const vert=['quan','vay','chanvay'].includes(cat),hor=cat==='giay';if(!vert&&!hor)return 0;
+  let s=0,sx=0,sy=0,xx=0,yy=0,xy=0;for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)if(m[y*w+x]>128){s++;sx+=x;sy+=y;xx+=x*x;yy+=y*y;xy+=x*y}
+  if(s<200)return 0;const mx=sx/s,my=sy/s,a=xx/s-mx*mx,b=yy/s-my*my,c=xy/s-mx*my;
+  const l1=(a+b)/2+Math.sqrt(((a-b)/2)**2+c*c),l2=(a+b)/2-Math.sqrt(((a-b)/2)**2+c*c);if(l2<=0||l1/l2<2.2)return 0;
+  const th=.5*Math.atan2(2*c,a-b)*180/Math.PI;let dev=((th+rot-(vert?90:0))%180+270)%180-90;
+  return Math.abs(dev)>=2&&Math.abs(dev)<=20?-dev:0}
+const normRot=r=>{r=((r%360)+540)%360-180;return Math.round(r*2)/2};
+function dominant(c){const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;const n=d.length/4;const step=Math.max(1,Math.floor(n/6000));const m=new Map();
+  for(let i=0;i<n;i+=step){const k=i*4;if(d[k+3]<200)continue;const key=(d[k]>>4)<<8|(d[k+1]>>4)<<4|(d[k+2]>>4);const e=m.get(key)||[0,0,0,0];e[0]+=d[k];e[1]+=d[k+1];e[2]+=d[k+2];e[3]++;m.set(key,e)}
+  let best=null;for(const e of m.values())if(!best||e[3]>best[3])best=e;if(!best)return '#cccccc';
+  return '#'+[0,1,2].map(j=>Math.round(best[j]/best[3]).toString(16).padStart(2,'0')).join('')}
+function hsl(hex){const n=parseInt(hexOk(hex).slice(1),16);const r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;
+  if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return{h,s,l}}
+function colorName(hex){const{h,s,l}=hsl(hex);if(l<.14)return 'đen';if(l>.9&&s<.3)return 'trắng';if(s<.12)return l<.45?'xám đậm':'xám';
+  if(h>=20&&h<50&&s<.5&&l>.62)return 'be';if(h>=10&&h<45&&l<.42)return 'nâu';
+  if(h<12||h>=345)return 'đỏ';if(h<40)return 'cam';if(h<66)return 'vàng';if(h<165)return 'xanh lá';if(h<200)return 'xanh ngọc';if(h<255)return l<.3?'xanh navy':'xanh dương';if(h<290)return 'tím';return 'hồng'}
+const neutral=hex=>{const{h,s,l}=hsl(hex);return s<.18||l<.16||l>.9||(h>=15&&h<50&&s<.5)||(h>=200&&h<250&&l<.3)};
+
+/* simple background remover for plain backgrounds (fallback): returns a mask */
+function floodMask(c){const{width:w,height:h}=c;const d=getData(c).data;const m=new Uint8Array(w*h).fill(255);
+  const bs=[];for(let i=0;i<w;i+=4){bs.push(i,(h-1)*w+i)}for(let j=0;j<h;j+=4){bs.push(j*w,j*w+w-1)}
+  const ch=k=>bs.map(p=>d[p*4+k]).sort((a,b)=>a-b)[bs.length>>1];const br=ch(0),bg=ch(1),bb=ch(2);
+  const tol=48*48;const far=p=>{const k=p*4,a=d[k]-br,b=d[k+1]-bg,e=d[k+2]-bb;return a*a+b*b+e*e>tol};
+  const seen=new Uint8Array(w*h);const q=[];for(const p of bs)if(!far(p)){seen[p]=1;q.push(p)}
+  while(q.length){const p=q.pop();m[p]=0;const y=(p/w)|0,i=p-y*w;
+    if(i>0&&!seen[p-1]&&!far(p-1)){seen[p-1]=1;q.push(p-1)}if(i<w-1&&!seen[p+1]&&!far(p+1)){seen[p+1]=1;q.push(p+1)}
+    if(y>0&&!seen[p-w]&&!far(p-w)){seen[p-w]=1;q.push(p-w)}if(y<h-1&&!seen[p+w]&&!far(p+w)){seen[p+w]=1;q.push(p+w)}}
+  return m}
+
+let bgrP=null;
+function getBGR(){if(!bgrP)bgrP=import('./bgr.js').then(()=>{if(!window.BGR)throw new Error('no bgr');return window.BGR}).catch(e=>{bgrP=null;throw e});return bgrP}
+let modelOK=['medium','small'];
+/* AI segmentation of a photo canvas -> alpha mask at the same size (high-quality model, smaller one as fallback) */
+async function segment(src,onp,noFallback){const w=src.width,h=src.height;
+  try{const BGR=await getBGR();const jpg=await toBlob(src,'image/jpeg',.95);let out=null,err;
+    for(const model of modelOK.slice()){try{out=await BGR(jpg,{publicPath:new URL('bgdata/',document.baseURI).href,model,proxyToWorker:false,output:{format:'image/png',quality:1},
+        progress:(k,cur,tot)=>{if(String(k).startsWith('fetch'))onp('Tải bộ tách nền (chỉ lần đầu)',tot?cur/tot*.85:0);else if(String(k).includes('inference'))onp('Đang tách nền',.88)}});break}
+      catch(e){err=e;console.warn('model '+model+' failed',e);if(modelOK.length>1)modelOK=modelOK.filter(x=>x!==model)}}
+    if(!out)throw err;const u=URL.createObjectURL(out);let i;try{i=await loadImg(u)}finally{URL.revokeObjectURL(u)}
+    const c=newCanvas(w,h);c.getContext('2d').drawImage(i,0,0,w,h);const d=getData(c).data;const m=new Uint8Array(w*h);for(let p=0;p<w*h;p++)m[p]=d[p*4+3];
+    return{m,ai:true};
+  }catch(e){console.warn('bg model failed',e);if(noFallback)return{m:null,ai:false};onp('Tách nền nhanh',.85);return{m:floodMask(src),ai:false}}}
+/* photo -> {src canvas, imageData, mask, bg} ready for finalize() */
+async function cutout(blob,onp,auto=true,lasso=null){const src=await fileToCanvas(blob,1400);const od=getData(src);const w=src.width,h=src.height;
+  if(!auto)return{src,od,m:new Uint8Array(w*h).fill(255),bg:null,w,h};
+  let m=null;if(lasso&&lasso.length>2)m=await lassoSegment(src,od,polygonMask(lasso.map(p=>({x:p.x*w,y:p.y*h})),w,h),w,h,onp);
+  if(!m)({m}=await segment(src,onp));onp('Đang làm sạch viền',.9);const bg=refineMask(od,m,w,h);return{src,od,m,bg,w,h}}
+
+/* ---------- lasso: the user circles the item, we only look inside ---------- */
+function polygonMask(pts,w,h){const c=newCanvas(w,h),x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.closePath();x.fill();
+  const d=x.getImageData(0,0,w,h).data,m=new Uint8Array(w*h);for(let p=0;p<w*h;p++)m[p]=d[p*4+3]>127?1:0;return m}
+/* colour model inside the lasso: background colours are learned from the strip just outside the line,
+   then bg-like pixels connected to the lasso edge are removed (GrabCut-style, a few rounds) */
+function quickCut(od,ins,w,h){const d=od.data,n=w*h,R=Math.max(3,Math.round(Math.min(w,h)*.025));
+  const band=boxMax(ins,w,h,R);const bin=p=>((d[p*4]>>3)<<10)|((d[p*4+1]>>3)<<5)|(d[p*4+2]>>3);
+  const blur=H=>{const T=new Float32Array(32768);for(let ax=0;ax<3;ax++){const sh=[10,5,0][ax];T.fill(0);
+      for(let b=0;b<32768;b++){const v=(b>>sh)&31;T[b]=H[b]*2+(v>0?H[b-(1<<sh)]:0)+(v<31?H[b+(1<<sh)]:0)}H.set(T)}return H};
+  let lab=ins.slice();const B=new Float32Array(32768),F=new Float32Array(32768),bins=new Uint16Array(n);for(let p=0;p<n;p++)bins[p]=bin(p);
+  for(let it=0;it<3;it++){B.fill(0);F.fill(0);let nb=1,nf=1;
+    for(let p=0;p<n;p+=2){if(!ins[p]){if(band[p]){B[bins[p]]++;nb++}}else if(lab[p]){F[bins[p]]++;nf++}else{B[bins[p]]++;nb++}}
+    blur(B);blur(F);const bgLike=new Uint8Array(n);for(let p=0;p<n;p++)if(ins[p])bgLike[p]=B[bins[p]]/nb>F[bins[p]]/nf*.8?1:0;
+    const seen=new Uint8Array(n),q=[];
+    for(let p=0;p<n;p++)if(bgLike[p]){const y=(p/w)|0,i=p-y*w;if(i===0||y===0||i===w-1||y===h-1||!ins[p-1]||!ins[p+1]||!ins[p-w]||!ins[p+w]){seen[p]=1;q.push(p)}}
+    while(q.length){const p=q.pop(),y=(p/w)|0,i=p-y*w;for(const nb2 of[i>0?p-1:-1,i<w-1?p+1:-1,y>0?p-w:-1,y<h-1?p+w:-1])if(nb2>=0&&!seen[nb2]&&bgLike[nb2]){seen[nb2]=1;q.push(nb2)}}
+    for(let p=0;p<n;p++)lab[p]=ins[p]&&!seen[p]?1:0}
+  const m=new Uint8Array(n);for(let p=0;p<n;p++)m[p]=lab[p]?255:0;
+  for(let k=0;k<2;k++){const t=m.slice();for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const p=y*w+x;m[p]=(t[p-w-1]+t[p-w]+t[p-w+1]+t[p-1]+t[p]+t[p+1]+t[p+w-1]+t[p+w]+t[p+w+1])/9}}
+  return m}
+/* the circled area is the item: give back pieces the AI dropped (if they touch the item and don't look like the background) and close holes */
+function keepInside(m,qc,w,h){const n=w*h,K=new Uint8Array(n),cand=new Uint8Array(n);let area=0;
+  for(let p=0;p<n;p++){if(m[p]>128){K[p]=1;area++}else if(qc&&qc[p]>128)cand[p]=1}
+  if(qc&&area){const C=comps(cand,w,h,v=>v===1),touch=new Uint8Array(C.sizes.length);
+    for(let p=0;p<n;p++){const l=C.lab[p];if(!l||touch[l])continue;const y=(p/w)|0,i=p-y*w;if((i>0&&K[p-1])||(i<w-1&&K[p+1])||(y>0&&K[p-w])||(y<h-1&&K[p+w]))touch[l]=1}
+    for(let p=0;p<n;p++){const l=C.lab[p];if(l&&touch[l]&&C.sizes[l]<area*.25)m[p]=Math.max(m[p],qc[p])}}
+  area=0;for(let p=0;p<n;p++)if(m[p]>64)area++;
+  const H=comps(m,w,h,v=>v<=64);for(let p=0;p<n;p++){const l=H.lab[p];if(l&&!H.edge[l]&&H.sizes[l]<area*.08)m[p]=255}
+  return m}
+/* AI only on the circled area, nothing outside the line; colour model if the AI is unavailable or misses */
+async function lassoSegment(src,od,ins,w,h,onp){let x0=w,y0=h,x1=-1,y1=-1,area=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(ins[y*w+x]){area++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<0)return null;const pad=Math.round(Math.max(x1-x0,y1-y0)*.04);x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(w-1,x1+pad);y1=Math.min(h-1,y1+pad);
+  const cw=x1-x0+1,ch=y1-y0+1,m=new Uint8Array(w*h);
+  try{const cc=newCanvas(cw,ch);cc.getContext('2d').drawImage(src,x0,y0,cw,ch,0,0,cw,ch);const r=await segment(cc,onp,true);
+    if(r.ai){let cov=0;for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const p=(y+y0)*w+x+x0;if(ins[p]){m[p]=r.m[y*cw+x];if(m[p]>128)cov++}}
+      if(cov>area*.05){onp('Giữ trọn món trong vòng khoanh',.87);return keepInside(m,quickCut(od,ins,w,h),w,h)}}}catch(e){console.warn(e)}
+  onp('Tách theo vùng khoanh',.85);return keepInside(quickCut(od,ins,w,h),null,w,h)}
+
+/* ---------- upload pipeline ---------- */
+let busy=false;
+function addFiles(files){const lz=$('#lassoOn').checked&&$('#autoBg').checked;
+  for(const f of files){if(!/^image\//.test(f.type))continue;st.jobs.push({id:uid(),f,thumb:URL.createObjectURL(f),msg:lz?'Chờ khoanh vùng':'Đang chờ',p:0,done:false,st:lz?'lasso':'wait'})}
+  renderQueue();run();if(lz&&$('#lz').hidden)openLasso()}
+async function run(){if(busy)return;busy=true;
+  while(true){const j=st.jobs.find(x=>!x.done&&!x.err&&x.st!=='lasso');if(!j)break;
+    const up=(m,p)=>{j.msg=m;j.p=p;renderQueue()};
+    try{const auto=$('#autoBg').checked;up(auto?'Đang tách nền':'Đang đọc ảnh',.05);
+      const k=await cutout(j.f,up,auto,j.lasso);let c=finalize(k.od,k.m,k.bg,0,false);
+      const hex=dominant(c);up(AI.s&&AI.img&&!AI.off?'Claude đang xem món đồ':'Đang phân loại',.93);
+      const{xoay,...info}=await classify(c,hex);
+      const base=j.rot0?j.rot0:(xoay||0);let rot=normRot(base+(auto?tilt(k.m,k.w,k.h,info.cat,base):0));if(rot)c=finalize(k.od,k.m,k.bg,rot,false);
+      up('Đang cất vào tủ',.97);
+      const img=await putImage(await toBlob(c));const orig=await putImage(await toBlob(k.src,'image/jpeg',.9));const mask=await putImage(await toBlob(maskCanvas(k.m,k.w,k.h)));
+      await saveDoc({id:'it_'+uid(),kind:'item',...info,hex,img,orig,mask,bg:k.bg,rot,flip:false,w:c.width,h:c.height,fav:false,created:Date.now()});
+      j.done=true;up('Đã cất vào ngăn '+CATN[info.cat]+(rot?' · đã xoay '+Math.round(rot)+'°':''),1);renderCloset();
+      setTimeout(()=>{st.jobs=st.jobs.filter(x=>x!==j);URL.revokeObjectURL(j.thumb);renderQueue()},2500);
+    }catch(e){console.error(e);j.err=true;j.msg='Lỗi khi xử lý ảnh này';renderQueue()}
+  }busy=false}
+function renderQueue(){$('#queue').innerHTML=st.jobs.map(j=>`<div class="job"><img src="${esc(j.thumb)}" alt=""><div class="t">${esc(j.msg)}${j.done||j.err||j.st==='lasso'?'':' <span class="spin" aria-hidden="true"></span>'}<div class="bar"><i style="width:${Math.round(j.p*100)}%"></i></div></div>${j.st==='lasso'?`<button class="btn sm gold" data-lz="${j.id}">Khoanh</button>`:''}${j.err||j.st==='lasso'?`<button class="btn sm ghost" data-rm="${j.id}">Bỏ</button>`:''}</div>`).join('')}
+$('#queue').onclick=e=>{const b=e.target.closest('[data-rm]');if(b){st.jobs=st.jobs.filter(x=>x.id!==b.dataset.rm);renderQueue()}const l=e.target.closest('[data-lz]');if(l)openLasso(l.dataset.lz)};
+$('#file').onchange=$('#fileCam').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+const dz=$('#drop');dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');addFiles([...e.dataTransfer.files])};
+
+/* ---------- closet view ---------- */
+const items=()=>[...st.items.values()].sort((a,b)=>(b.created||0)-(a.created||0));
+const match=(it,q)=>!q||[it.name,it.type,CATN[it.cat],...(it.colors||[]),...(it.style||[]),it.season].join(' ').toLowerCase().includes(q);
+const card=it=>`<button class="card" data-id="${esc(it.id)}"><span class="ph"><img src="${esc(imgUrl(it.img))}" alt="" loading="lazy">${it.fav?'<span class="fav" aria-label="Yêu thích">★</span>':''}</span><span class="nm">${esc(it.name)}</span><span class="meta"><i class="dot" style="background:${hexOk(it.hex)}"></i>${esc(it.type||CATN[it.cat])}${(n=>n?' · mặc '+n+' lần':'')(wearCount(it.id))}</span></button>`;
+function renderCloset(){
+  const all=items();const q=st.q.trim().toLowerCase();
+  const cnt=k=>all.filter(i=>i.cat===k).length;
+  $('#cats').innerHTML=`<button class="chip" data-c="all" aria-pressed="${st.filter==='all'}">Tất cả<b>${all.length}</b></button><button class="chip" data-c="fav" aria-pressed="${st.filter==='fav'}">★ Yêu thích</button>`+CATS.filter(([k])=>cnt(k)||k!=='khac').map(([k,n])=>`<button class="chip" data-c="${k}" aria-pressed="${st.filter===k}">${n}<b>${cnt(k)}</b></button>`).join('');
+  const el=$('#closetList');
+  if(!all.length){el.innerHTML=`<div class="empty"><svg viewBox="0 0 320 150" aria-hidden="true"><rect x="10" y="22" width="300" height="6" rx="3" fill="currentColor" opacity=".35"/>${[60,130,200,262].map((x,i)=>`<g transform="translate(${x} 28)"><path d="M0 0v10m0 0l-26 18h52z" stroke="currentColor" stroke-width="3" fill="none" opacity=".5"/><path d="${['M-26 28h52l6 70h-64z','M-22 28h44l14 100h-72z','M-24 28h48v40l8 50h-64l8-50z','M-26 28h52l-4 80h-44z'][i]}" fill="${['#94B1C8','#4C050C','#C9D8E7','#E3DFCE'][i]}" opacity=".85"/></g>`).join('')}</svg><p>Tủ còn trống. Thêm món đầu tiên: áo, quần, váy, giày, túi… đều được.</p></div>`;return}
+  let list=all.filter(i=>match(i,q));
+  if(st.filter==='fav')list=list.filter(i=>i.fav);else if(st.filter!=='all')list=list.filter(i=>i.cat===st.filter);
+  if(!list.length){el.innerHTML='<p class="empty">Không có món nào khớp.</p>';return}
+  if(st.filter==='all')el.innerHTML=CATS.map(([k,n])=>{const g=list.filter(i=>i.cat===k);return g.length?`<h3>${n} <small>${g.length} món</small></h3><div class="grid">${g.map(card).join('')}</div>`:''}).join('');
+  else el.innerHTML=`<div class="grid" style="margin-top:8px">${list.map(card).join('')}</div>`;
+}
+$('#cats').onclick=e=>{const b=e.target.closest('[data-c]');if(b){st.filter=b.dataset.c;renderCloset()}};
+$('#q').oninput=e=>{st.q=e.target.value;renderCloset()};
+$('#closetList').onclick=e=>{const b=e.target.closest('[data-id]');if(b)openItem(b.dataset.id)};
+
+/* item sheet */
+function openItem(id){const it=st.items.get(id);if(!it)return;
+  $('#sheet').innerHTML=`<div><div class="ph big" style="background:repeating-conic-gradient(#e9e3cf 0 25%,#fffdf2 0 50%) 0 0/16px 16px"><img src="${esc(imgUrl(it.img))}" alt=""></div><button class="btn sm gold" type="button" id="editIt" style="margin-top:10px">Chỉnh ảnh: xoay, tẩy nền</button><div id="wornBox"></div><p class="note">${it.ai?'Claude đã phân loại món này. Sửa nếu chưa đúng nhé.':'Phân loại tự động, kiểm tra lại giúp app nhé.'}</p></div>
+  <form id="itForm"><label class="fld">Tên món<input name="name" value="${esc(it.name)}" maxlength="50"></label>
+  <label class="fld">Ngăn tủ<select name="cat">${CATS.map(([k,n])=>`<option value="${k}"${k===it.cat?' selected':''}>${n}</option>`).join('')}</select></label>
+  <label class="fld" id="accF"${it.cat==='phukien'?'':' hidden'}>Loại phụ kiện<select name="acc">${ACCS.map(([k,n])=>`<option value="${k}"${k===it.acc?' selected':''}>${n}</option>`).join('')}</select></label>
+  <label class="fld">Loại cụ thể<input name="type" value="${esc(it.type)}" maxlength="40"></label>
+  <label class="fld">Màu (cách nhau dấu phẩy)<input name="colors" value="${esc((it.colors||[]).join(', '))}"></label>
+  <label class="fld">Phong cách (cách nhau dấu phẩy)<input name="style" value="${esc((it.style||[]).join(', '))}" list="stl"></label><datalist id="stl">${STYLES.map(s=>`<option value="${s}">`).join('')}</datalist>
+  <label class="fld">Mùa<select name="season">${['quanh năm','nóng','lạnh'].map(s=>`<option${s===it.season?' selected':''}>${s}</option>`).join('')}</select></label>
+  <label class="tog" style="margin-bottom:14px"><input type="checkbox" name="fav"${it.fav?' checked':''}> Món yêu thích</label>
+  <div class="row"><button class="btn" type="submit">Lưu</button><button class="btn ghost" type="button" id="tryIt">Mặc thử</button>${S.mode==='server'&&S.settings&&S.settings.communityOpen?'<button class="btn ghost" type="button" id="passIt">Pass món này</button>':''}<button class="btn ghost" type="button" id="delIt">Xóa</button><button class="btn ghost" type="button" id="close">Đóng</button></div></form>`;
+  $('#veil').hidden=false;renderWorn(it.id);
+  const f=$('#itForm');f.cat.onchange=()=>{$('#accF').hidden=f.cat.value!=='phukien'};
+  const split=v=>v.split(',').map(s=>s.trim()).filter(Boolean).slice(0,5);
+  f.onsubmit=async e=>{e.preventDefault();const n={...it,name:f.name.value.trim()||it.name,cat:f.cat.value,acc:f.cat.value==='phukien'?f.acc.value:null,type:f.type.value.trim(),colors:split(f.colors.value),style:split(f.style.value),season:f.season.value,fav:f.fav.checked};
+    try{await saveDoc(n);closeSheet();renderAll();toast('Đã lưu')}catch{}};
+  $('#tryIt').onclick=()=>{closeSheet();wear(it,true);show('room')};
+  $('#editIt').onclick=()=>{closeSheet();openEditor(it.id)};
+  if($('#passIt'))$('#passIt').onclick=()=>{closeSheet();openPostForm(it.id)};
+  $('#close').onclick=closeSheet;
+  let armed=false;$('#delIt').onclick=async e=>{if(!armed){armed=true;e.target.textContent='Bấm lần nữa để xóa';return}
+    await delDoc(it.id);delImage(it.img);delImage(it.orig);delImage(it.mask);st.doll=st.doll.filter(l=>l.item!==it.id);saveDoll();closeSheet();renderAll();toast('Đã xóa khỏi tủ')};
+}
+function closeSheet(){$('#veil').hidden=true;$('#sheet').innerHTML='';$('#sheet').style.gridTemplateColumns=''}
+$('#veil').onclick=e=>{if(e.target.id==='veil')closeSheet()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#veil').hidden)closeSheet()});
+
+/* ---------- photo editor: rotate, erase, restore ---------- */
+const ED={};
+const edC=$('#edC'),edV=$('#edView');
+function edDims(){const r=ED.rot*Math.PI/180,cs=Math.abs(Math.cos(r)),sn=Math.abs(Math.sin(r));return[ED.w*cs+ED.h*sn,ED.w*sn+ED.h*cs]}
+function edFit(){const[W,H]=edDims();const vw=edV.clientWidth-28,vh=edV.clientHeight-28;ED.s=Math.max(.05,Math.min(vw/W,vh/H));edDraw()}
+function edDraw(cur){const[W,H]=edDims();const k=ED.s*ED.zoom,dpr=Math.min(2,devicePixelRatio||1);
+  const cw=Math.max(1,Math.round(W*k)),ch=Math.max(1,Math.round(H*k));
+  if(edC.width!==Math.round(cw*dpr)||edC.height!==Math.round(ch*dpr)){edC.width=Math.round(cw*dpr);edC.height=Math.round(ch*dpr);edC.style.width=cw+'px';edC.style.height=ch+'px'}
+  const x=edC.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,edC.width,edC.height);
+  x.setTransform(dpr*k,0,0,dpr*k,0,0);x.translate(W/2,H/2);x.rotate(ED.rot*Math.PI/180);x.scale(ED.flip?-1:1,1);x.imageSmoothingQuality='high';x.drawImage(ED.work,-ED.w/2,-ED.h/2);
+  if(ED.lp&&ED.lp.length>1){x.save();x.translate(-ED.w/2,-ED.h/2);x.beginPath();ED.lp.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.lineWidth=3/k;x.setLineDash([10/k,7/k]);x.strokeStyle='#C9D8E7';x.stroke();x.restore()}
+  if(cur&&(ED.tool==='erase'||ED.tool==='restore')){x.setTransform(dpr,0,0,dpr,0,0);x.beginPath();x.arc(cur.x,cur.y,ED.size/2,0,7);x.lineWidth=1.5;x.strokeStyle='#fff';x.stroke();x.beginPath();x.arc(cur.x,cur.y,ED.size/2+1.5,0,7);x.strokeStyle='#000';x.stroke()}}
+function edToFrame(cx,cy){const rc=edC.getBoundingClientRect();const[W,H]=edDims();const u=(cx-rc.left)/rc.width*W-W/2,v=(cy-rc.top)/rc.height*H-H/2;
+  const r=ED.rot*Math.PI/180;let x=u*Math.cos(r)+v*Math.sin(r);const y=-u*Math.sin(r)+v*Math.cos(r);if(ED.flip)x=-x;return{x:x+ED.w/2,y:y+ED.h/2,scale:rc.width/W}}
+function edStamp(fx,fy,rad){const w=ED.w,h=ED.h,m=ED.m,o=ED.od.data,B=ED.bg?hexRgb(ED.bg):null,er=ED.tool==='erase';
+  const x0=Math.max(0,Math.floor(fx-rad-2)),x1=Math.min(w-1,Math.ceil(fx+rad+2)),y0=Math.max(0,Math.floor(fy-rad-2)),y1=Math.min(h-1,Math.ceil(fy+rad+2));if(x1<x0||y1<y0)return;
+  const wx=ED.work.getContext('2d');const id=wx.getImageData(x0,y0,x1-x0+1,y1-y0+1),d=id.data;const feather=Math.max(1,rad*.12);
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const f=clamp((rad-Math.hypot(x+.5-fx,y+.5-fy))/feather+.5,0,1);if(f<=0)continue;const p=y*w+x;
+    const a=er?Math.round(m[p]*(1-f)):Math.max(m[p],Math.round(255*f));if(a===m[p])continue;m[p]=a;
+    const k=((y-y0)*(x1-x0+1)+(x-x0))*4,q=p*4;let r=o[q],g=o[q+1],b=o[q+2];
+    if(B&&a>0&&a<250){const t=a/255;r=(r-(1-t)*B[0])/t;g=(g-(1-t)*B[1])/t;b=(b-(1-t)*B[2])/t}d[k]=r;d[k+1]=g;d[k+2]=b;d[k+3]=a}
+  wx.putImageData(id,x0,y0)}
+function edRebuild(){ED.work=buildWork(ED.od,ED.m,ED.bg);edDraw()}
+function edPush(){ED.undo.push(ED.m.slice());if(ED.undo.length>15)ED.undo.shift()}
+function edSync(){const base=Math.round(ED.rot/90)*90,fine=Math.round((ED.rot-base)*2)/2;$('#edTilt').value=fine;$('#edTiltV').textContent=fine+'°';
+  for(const b of $('#edTool').children)b.setAttribute('aria-pressed',b.dataset.t===ED.tool);edV.classList.toggle('pan',ED.tool==='pan');
+  $('#edZv').textContent=Math.round(ED.zoom*100)+'%';$('#edRedo').disabled=!ED.canRestore;$('#edUndo').disabled=!ED.undo.length;
+  for(const b of $('#edBg').children)b.setAttribute('aria-pressed',edV.classList.contains('bg-'+b.dataset.b))}
+async function loadCanvas(ref){const i=await loadImg(imgUrl(ref));const c=newCanvas(i.naturalWidth,i.naturalHeight);c.getContext('2d').drawImage(i,0,0);return c}
+async function openEditor(id){const it=st.items.get(id);if(!it)return;toast('Đang mở ảnh…');
+  try{let src,m,rot=0,flip=false,bg=null,canRestore=false;
+    if(it.orig&&it.mask&&imgUrl(it.orig)&&imgUrl(it.mask)){src=await loadCanvas(it.orig);const mc=await loadCanvas(it.mask);const md=getData(mc).data;m=new Uint8Array(src.width*src.height);
+      const sw=src.width,sh=src.height;if(mc.width!==sw||mc.height!==sh){const t=newCanvas(sw,sh);t.getContext('2d').drawImage(mc,0,0,sw,sh);const td=getData(t).data;for(let p=0;p<sw*sh;p++)m[p]=td[p*4]}else for(let p=0;p<sw*sh;p++)m[p]=md[p*4];
+      rot=it.rot||0;flip=!!it.flip;bg=it.bg||null;canRestore=true}
+    else{src=await loadCanvas(it.img);const d=getData(src).data;m=new Uint8Array(src.width*src.height);for(let p=0;p<m.length;p++)m[p]=d[p*4+3]}
+    Object.assign(ED,{lastLasso:null,lp:null,it,src,od:getData(src),m,w:src.width,h:src.height,rot,flip,bg,canRestore,undo:[],tool:'erase',size:+$('#edSize').value,zoom:1});
+    ED.work=buildWork(ED.od,ED.m,ED.bg);$('#ed').hidden=false;
+    $('#edNote').textContent=canRestore?'“Khoanh giữ”: vẽ vòng quanh món đồ để xoá sạch mọi thứ bên ngoài. “Khoanh xoá”: khoanh mảng nền thừa để xoá. Tẩy chỗ thừa, Khôi phục chỗ lỡ tay xoá. Đồ trắng trên nền trắng bị mất mảng giữa thì bấm “Lấp kín bên trong”.':'Ảnh cũ không còn bản gốc nên chỉ tẩy được, không khôi phục được. Ảnh tải lên từ giờ sẽ khôi phục được.';
+    for(const b of $('#edTool').children)b.disabled=!canRestore&&b.dataset.t==='restore';
+    requestAnimationFrame(()=>{edFit();edSync()});
+  }catch(e){console.error(e);toast('Chưa mở được ảnh này.')}}
+function closeEditor(){$('#ed').hidden=true;ED.work=ED.od=ED.src=null;ED.m=null;ED.undo=[]}
+$('#edCancel').onclick=closeEditor;
+$('#edL').onclick=()=>{ED.rot=normRot(ED.rot-90);edFit();edSync()};
+$('#edR').onclick=()=>{ED.rot=normRot(ED.rot+90);edFit();edSync()};
+$('#edFlip').onclick=()=>{ED.flip=!ED.flip;edDraw()};
+$('#edTilt').oninput=e=>{const base=Math.round(ED.rot/90)*90;ED.rot=normRot(base+ +e.target.value);$('#edTiltV').textContent=e.target.value+'°';edFit()};
+$('#edAuto').onclick=()=>{const base=Math.round(ED.rot/90)*90;const t=tilt(ED.m,ED.w,ED.h,ED.it.cat,base);ED.rot=normRot(base+t);edFit();edSync();toast(t?'Đã căn thẳng '+Math.abs(t)+'°':'Món này đã thẳng rồi')};
+$('#edTool').onclick=e=>{const b=e.target.closest('[data-t]');if(b&&!b.disabled){ED.tool=b.dataset.t;edSync()}};
+$('#edSize').oninput=e=>{ED.size=+e.target.value;$('#edSizeV').textContent=e.target.value};
+$('#edBg').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;edV.className='edview bg-'+b.dataset.b+(ED.tool==='pan'?' pan':'');edSync()};
+const edZoom=z=>{const cx=edV.scrollLeft+edV.clientWidth/2,cy=edV.scrollTop+edV.clientHeight/2,old=ED.zoom;ED.zoom=clamp(z,1,6);edDraw();
+  edV.scrollLeft=cx*ED.zoom/old-edV.clientWidth/2;edV.scrollTop=cy*ED.zoom/old-edV.clientHeight/2;edSync()};
+$('#edZi').onclick=()=>edZoom(ED.zoom*1.5);$('#edZo').onclick=()=>edZoom(ED.zoom/1.5);$('#edZv').onclick=()=>edZoom(1);
+edV.addEventListener('wheel',e=>{if(!e.ctrlKey||$('#ed').hidden)return;e.preventDefault();edZoom(ED.zoom*(e.deltaY<0?1.15:.87))},{passive:false});
+$('#edUndo').onclick=()=>{const m=ED.undo.pop();if(m){ED.m=m;edRebuild();edSync()}};
+$('#edClean').onclick=()=>{edPush();ED.bg=refineMask(ED.od,ED.m,ED.w,ED.h)||ED.bg;edRebuild();edSync();toast('Đã làm sạch viền và đốm thừa')};
+function boxMax(K,w,h,r){const T=new Uint8Array(w*h),O=new Uint8Array(w*h);
+  for(let y=0;y<h;y++){let c=0;const o=y*w;for(let x=0;x<Math.min(w,r);x++)c+=K[o+x];for(let x=0;x<w;x++){if(x+r<w)c+=K[o+x+r];if(x-r-1>=0)c-=K[o+x-r-1];T[o+x]=c>0?1:0}}
+  for(let x=0;x<w;x++){let c=0;for(let y=0;y<Math.min(h,r);y++)c+=T[y*w+x];for(let y=0;y<h;y++){if(y+r<h)c+=T[(y+r)*w+x];if(y-r-1>=0)c-=T[(y-r-1)*w+x];O[y*w+x]=c>0?1:0}}return O}
+/* fill everything enclosed by the item, closing small gaps in its outline first */
+function fillInside(m,w,h){const n=w*h,r=Math.max(4,Math.round(Math.min(w,h)*.025));const K=new Uint8Array(n);for(let p=0;p<n;p++)K[p]=m[p]>64?1:0;
+  const D=boxMax(K,w,h,r);const H=comps(D,w,h,v=>!v);for(let p=0;p<n;p++){const l=H.lab[p];if(l&&!H.edge[l])D[p]=1}
+  const inv=new Uint8Array(n);for(let p=0;p<n;p++)inv[p]=D[p]?0:1;const E=boxMax(inv,w,h,r);let c=0;
+  for(let p=0;p<n;p++)if(!E[p]&&m[p]<255){m[p]=255;c++}return c}
+$('#edFill').onclick=()=>{edPush();const n=fillInside(ED.m,ED.w,ED.h);
+  edRebuild();edSync();toast(n?'Đã lấp các lỗ bên trong món đồ':'Không có lỗ nào bị kín')};
+$('#edRedo').onclick=async()=>{if(!ED.canRestore)return;const b=$('#edRedo');b.disabled=true;b.textContent='Đang tách…';
+  try{const onp=(t)=>{b.textContent=t+'…'};const m=ED.lastLasso?await lassoSegment(ED.src,ED.od,polygonMask(ED.lastLasso,ED.w,ED.h),ED.w,ED.h,onp):(await segment(ED.src,onp)).m;edPush();ED.bg=refineMask(ED.od,m,ED.w,ED.h);ED.m=m;edRebuild()}catch{toast('Chưa tách lại được.')}
+  b.textContent='Tách nền lại';edSync()};
+let edP=null;
+edC.addEventListener('pointerdown',e=>{if(ED.tool==='pan'){if(e.pointerType==='touch')return;edP={pan:true,x:e.clientX,y:e.clientY,sl:edV.scrollLeft,st:edV.scrollTop};edC.setPointerCapture(e.pointerId);return}
+  if(e.pointerType==='touch'&&edP&&!edP.pan)return;e.preventDefault();edC.setPointerCapture(e.pointerId);
+  if(ED.tool[0]==='l'){const f=edToFrame(e.clientX,e.clientY);ED.lp=[{x:f.x,y:f.y}];edP={lasso:true};edDraw();return}edPush();
+  const f=edToFrame(e.clientX,e.clientY);const rad=ED.size/2/f.scale;edP={x:f.x,y:f.y,rad};edStamp(f.x,f.y,rad);edDraw()});
+edC.addEventListener('pointermove',e=>{const rc=edC.getBoundingClientRect();const cur={x:e.clientX-rc.left,y:e.clientY-rc.top};
+  if(edP&&edP.pan){edV.scrollLeft=edP.sl-(e.clientX-edP.x);edV.scrollTop=edP.st-(e.clientY-edP.y);return}
+  if(!edP){if(e.pointerType==='mouse')edDraw(cur);return}
+  if(edP.lasso){const f=edToFrame(e.clientX,e.clientY),q=ED.lp[ED.lp.length-1];if(Math.hypot(f.x-q.x,f.y-q.y)*ED.s*ED.zoom>3){ED.lp.push({x:f.x,y:f.y});edDraw()}return}
+  const f=edToFrame(e.clientX,e.clientY);const dx=f.x-edP.x,dy=f.y-edP.y,dist=Math.hypot(dx,dy),step=Math.max(1,edP.rad/3);
+  for(let t=step;t<=dist;t+=step)edStamp(edP.x+dx*t/dist,edP.y+dy*t/dist,edP.rad);edStamp(f.x,f.y,edP.rad);edP.x=f.x;edP.y=f.y;edDraw(cur)});
+const edEnd=()=>{if(edP&&edP.lasso&&ED.lp&&ED.lp.length>7){const ins=polygonMask(ED.lp,ED.w,ED.h);edPush();const keep=ED.tool==='lkeep';
+    for(let p=0;p<ED.m.length;p++)if(keep?!ins[p]:ins[p])ED.m[p]=0;if(keep)ED.lastLasso=ED.lp;ED.lp=null;edRebuild();toast(keep?'Đã xoá mọi thứ ngoài vòng khoanh':'Đã xoá vùng vừa khoanh')}
+  else if(edP&&edP.lasso){ED.lp=null;edDraw()}edP=null;edSync()};edC.addEventListener('pointerup',edEnd);edC.addEventListener('pointercancel',edEnd);edC.addEventListener('pointerleave',()=>{if(!edP)edDraw()});
+addEventListener('resize',()=>{if(!$('#ed').hidden)edFit()});
+$('#edSave').onclick=async()=>{const b=$('#edSave');b.disabled=true;b.textContent='Đang lưu…';const it=ED.it;
+  try{const c=crop(rotated(ED.work,ED.rot,ED.flip),1000);const img=await putImage(await toBlob(c));
+    let n={...it,img,w:c.width,h:c.height,hex:dominant(c)};
+    if(ED.canRestore){n.mask=await putImage(await toBlob(maskCanvas(ED.m,ED.w,ED.h)));n.rot=ED.rot;n.flip=ED.flip;n.bg=ED.bg}
+    await saveDoc(n);delImage(it.img);if(ED.canRestore&&it.mask&&it.mask!==n.mask)delImage(it.mask);
+    st.doll=st.doll.map(l=>l.item===it.id?{...place(n),lid:l.lid,z:l.z}:l);saveDoll();
+    closeEditor();renderAll();toast('Đã lưu ảnh mới');
+  }catch(e){console.error(e);toast('Chưa lưu được, thử lại nhé.')}b.disabled=false;b.textContent='Lưu ảnh'};
+document.addEventListener('keydown',e=>{if($('#ed').hidden)return;if(e.key==='Escape')closeEditor();if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();$('#edUndo').click()}});
+
+/* ---------- lasso screen ---------- */
+const LZ={},lzC=$('#lzC'),lzV=$('#lzView');
+function lzDims(){const r=LZ.rot*Math.PI/180,cs=Math.abs(Math.cos(r)),sn=Math.abs(Math.sin(r));return[LZ.w*cs+LZ.h*sn,LZ.w*sn+LZ.h*cs]}
+function lzDraw(){if(!LZ.src)return;const[W,H]=lzDims();const k=Math.max(.05,Math.min((lzV.clientWidth-28)/W,(lzV.clientHeight-28)/H)),dpr=Math.min(2,devicePixelRatio||1);
+  const cw=Math.round(W*k),ch=Math.round(H*k);if(lzC.width!==Math.round(cw*dpr)||lzC.height!==Math.round(ch*dpr)){lzC.width=Math.round(cw*dpr);lzC.height=Math.round(ch*dpr);lzC.style.width=cw+'px';lzC.style.height=ch+'px'}
+  LZ.k=k;const x=lzC.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,lzC.width,lzC.height);
+  x.setTransform(dpr*k,0,0,dpr*k,0,0);x.translate(W/2,H/2);x.rotate(LZ.rot*Math.PI/180);x.translate(-LZ.w/2,-LZ.h/2);
+  const show=LZ.prev&&!LZ.peek;x.drawImage(show?LZ.prev:LZ.src,0,0,LZ.w,LZ.h);
+  if(LZ.pts.length>1){x.beginPath();LZ.pts.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));if(LZ.closed){x.closePath();
+      if(!show){x.save();x.beginPath();x.rect(0,0,LZ.w,LZ.h);LZ.pts.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.closePath();x.fillStyle='rgba(26,9,5,.55)';x.fill('evenodd');x.restore();
+        x.beginPath();LZ.pts.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.closePath()}}
+    x.lineWidth=3/k;x.setLineDash([10/k,7/k]);x.strokeStyle='#C9D8E7';x.stroke();x.setLineDash([])}}
+function lzToFrame(cx,cy){const rc=lzC.getBoundingClientRect();const[W,H]=lzDims();const u=(cx-rc.left)/rc.width*W-W/2,v=(cy-rc.top)/rc.height*H-H/2;
+  const r=LZ.rot*Math.PI/180;return{x:u*Math.cos(r)+v*Math.sin(r)+LZ.w/2,y:-u*Math.sin(r)+v*Math.cos(r)+LZ.h/2}}
+async function openLasso(id){const j=id?st.jobs.find(x=>x.id===id&&x.st==='lasso'):st.jobs.find(x=>x.st==='lasso');
+  if(!j){$('#lz').hidden=true;LZ.src=LZ.prev=null;return}
+  const left=st.jobs.filter(x=>x.st==='lasso').length;$('#lzT').textContent='Khoanh món đồ'+(left>1?' · còn '+left+' ảnh':'');
+  try{const src=await fileToCanvas(j.f,1400);Object.assign(LZ,{j,src,w:src.width,h:src.height,rot:j.rot0||0,pts:[],closed:false,prev:null,peek:false,drawing:false});
+    $('#lz').hidden=false;$('#lzGo').disabled=true;$('#lzPeek').disabled=true;$('#lzPeek').textContent='Xem ảnh gốc';requestAnimationFrame(lzDraw)}
+  catch{j.st='wait';j.msg='Đang chờ';run();openLasso()}}
+function lzPreview(){const s=Math.min(1,560/Math.max(LZ.w,LZ.h)),w=Math.max(1,Math.round(LZ.w*s)),h=Math.max(1,Math.round(LZ.h*s));const c=newCanvas(w,h);
+  c.getContext('2d').drawImage(LZ.src,0,0,w,h);const od=getData(c);const ins=polygonMask(LZ.pts.map(p=>({x:p.x*s,y:p.y*s})),w,h);const m=keepInside(quickCut(od,ins,w,h),null,w,h);refineMask(od,m,w,h);
+  const id=new ImageData(new Uint8ClampedArray(od.data),w,h);for(let p=0;p<w*h;p++)id.data[p*4+3]=m[p];c.getContext('2d').putImageData(id,0,0);LZ.prev=c;lzDraw()}
+function lzNext(){LZ.src=LZ.prev=null;renderQueue();run();openLasso()}
+lzC.addEventListener('pointerdown',e=>{if(!LZ.src)return;e.preventDefault();lzC.setPointerCapture(e.pointerId);LZ.pts=[lzToFrame(e.clientX,e.clientY)];LZ.closed=false;LZ.prev=null;LZ.peek=false;LZ.drawing=true;$('#lzGo').disabled=true;$('#lzPeek').disabled=true;lzDraw()});
+lzC.addEventListener('pointermove',e=>{if(!LZ.drawing)return;const p=lzToFrame(e.clientX,e.clientY),q=LZ.pts[LZ.pts.length-1];if(Math.hypot(p.x-q.x,p.y-q.y)*LZ.k>3){LZ.pts.push(p);lzDraw()}});
+const lzUp=()=>{if(!LZ.drawing)return;LZ.drawing=false;const P=LZ.pts;let a=0;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length];a+=p.x*q.y-q.x*p.y}
+  if(P.length<8||Math.abs(a/2)<LZ.w*LZ.h*.01){LZ.pts=[];lzDraw();toast('Vẽ một vòng kín bao quanh món đồ nhé.');return}
+  LZ.closed=true;lzDraw();$('#lzGo').disabled=false;$('#lzPeek').disabled=false;setTimeout(()=>{try{lzPreview()}catch(err){console.warn(err)}},30)};
+lzC.addEventListener('pointerup',lzUp);lzC.addEventListener('pointercancel',lzUp);
+$('#lzL').onclick=()=>{LZ.rot=normRot(LZ.rot-90);lzDraw()};$('#lzR').onclick=()=>{LZ.rot=normRot(LZ.rot+90);lzDraw()};
+$('#lzClear').onclick=()=>{LZ.pts=[];LZ.closed=false;LZ.prev=null;$('#lzGo').disabled=true;$('#lzPeek').disabled=true;lzDraw()};
+$('#lzPeek').onclick=e=>{LZ.peek=!LZ.peek;e.target.textContent=LZ.peek?'Xem kết quả nhanh':'Xem ảnh gốc';lzDraw()};
+$('#lzGo').onclick=()=>{const j=LZ.j;j.lasso=LZ.pts.map(p=>({x:p.x/LZ.w,y:p.y/LZ.h}));j.rot0=LZ.rot;j.st='wait';j.msg='Đang chờ tách nền';lzNext()};
+$('#lzAuto').onclick=()=>{const all=$('#lzAll').checked;for(const j of st.jobs)if(j.st==='lasso'&&(all||j===LZ.j)){j.st='wait';j.msg='Đang chờ';if(j===LZ.j)j.rot0=LZ.rot}lzNext()};
+$('#lzDrop').onclick=()=>{st.jobs=st.jobs.filter(x=>x!==LZ.j);URL.revokeObjectURL(LZ.j.thumb);lzNext()};
+addEventListener('resize',()=>{if(!$('#lz').hidden)lzDraw()});
+try{$('#lassoOn').checked=localStorage.getItem('tudo-lasso')!=='0'}catch{}
+$('#lassoOn').onchange=e=>{try{localStorage.setItem('tudo-lasso',e.target.checked?'1':'0')}catch{}};
+
+/* ---------- doll ---------- */
+function bodySVG(skin,face){skin=hexOk(skin);
+  return `<svg viewBox="0 0 400 800" aria-hidden="true"><ellipse cx="200" cy="786" rx="92" ry="9" fill="#000" opacity=".1"/>
+  ${face?'':'<path d="M158 96c-6-46 20-66 42-66s50 18 44 66c4 30-2 52-8 60l-6-58c-14 6-46 6-62-8l-6 66c-8-8-8-30-4-60z" fill="#3b2318"/>'}
+  <g fill="${skin}"><rect x="187" y="118" width="26" height="40" rx="10"/>
+  <path d="M146 170c-16 6-22 30-26 70l-10 96c-4 40-6 70-8 96 0 10 14 12 16 2l12-96 10-80c2-20 6-40 14-52z"/><path d="M254 170c16 6 22 30 26 70l10 96c4 40 6 70 8 96 0 10-14 12-16 2l-12-96-10-80c-2-20-6-40-14-52z"/>
+  <path d="M150 400h50l-4 190-6 166h-24l-6-166c-8-70-12-120-10-190zM250 400h-50l4 190 6 166h24l6-166c8-70 12-120 10-190z"/>
+  <ellipse cx="176" cy="764" rx="18" ry="9"/><ellipse cx="224" cy="764" rx="18" ry="9"/>
+  ${face?'':'<ellipse cx="200" cy="88" rx="33" ry="41"/>'}</g>
+  <path d="M146 166c30-12 78-12 108 0 6 30 2 62-10 92-8 22-10 50-4 74 14 30 16 52 12 76-30 10-90 10-112 0-4-24-2-46 12-76 6-24 4-52-4-74-12-30-14-62-2-92z" fill="#ece3df" stroke="#d6c7c2"/>
+  ${face?'':'<g fill="#3b2318"><ellipse cx="187" cy="88" rx="3.2" ry="4.2"/><ellipse cx="213" cy="88" rx="3.2" ry="4.2"/></g><path d="M191 106q9 6 18 0" stroke="#b5524f" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="179" cy="99" rx="6" ry="3.5" fill="#e88" opacity=".35"/><ellipse cx="221" cy="99" rx="6" ry="3.5" fill="#e88" opacity=".35"/>'}
+  </svg>`}
+// slot boxes in a 400x800 stage: [centerX, top, width, height, anchor, z]
+const SLOT={ao:[200,148,196,240,'t',30],aokhoac:[200,144,232,310,'t',40],vay:[200,146,214,470,'t',28],chanvay:[200,318,184,250,'t',22],quan:[200,318,170,436,'t',20],
+  giay:[200,736,150,60,'b',24],tui:[300,360,120,150,'c',50],khac:[200,300,140,140,'c',45],
+  mu:[200,4,150,100,'b',70],kinh:[200,70,96,40,'c',66],vongco:[200,128,100,90,'t',46],khuyentai:[200,90,110,50,'c',64],thatlung:[200,312,150,40,'c',44],pk:[200,300,90,90,'c',45]};
+const groupOf=it=>it.cat==='phukien'?'pk-'+(it.acc||'khac'):it.cat==='chanvay'?'bottom':it.cat==='quan'?'bottom':it.cat==='ao'?'top':it.cat;
+function place(it){const key=it.cat==='phukien'?(SLOT[it.acc]&&it.acc!=='khac'?it.acc:'pk'):it.cat;const[cx,ty,bw,bh,an,z]=SLOT[key]||SLOT.khac;
+  const iw=it.w||100,ih=it.h||100;const s=Math.min(bw/iw,bh/ih);const w=iw*s,h=ih*s;
+  const top=an==='b'?ty+bh-h:an==='c'?ty+(bh-h)/2:ty;return{lid:uid(),item:it.id,x:cx/4,y:top/8,w:w/4,rot:0,flip:false,z}}
+function wear(it,force){const g=groupOf(it);const on=st.doll.find(l=>l.item===it.id);
+  if(on&&!force){st.doll=st.doll.filter(l=>l!==on);if(st.sel===on.lid)st.sel=null}
+  else if(!on){st.doll=st.doll.filter(l=>{const o=st.items.get(l.item);if(!o)return false;const og=groupOf(o);
+      if(og===g)return false;if(g==='vay'&&(og==='top'||og==='bottom'))return false;if((g==='top'||g==='bottom')&&og==='vay')return false;return true});
+    const L=place(it);st.doll.push(L);st.sel=L.lid}
+  saveDoll();renderRoom()}
+const faceLayer=()=>st.profile.face&&st.profile.face.img?{lid:'face',...st.profile.face,z:55,rot:st.profile.face.rot||0,flip:false}:null;
+function layersFor(doll,face){const ls=doll.map(l=>({...l,it:st.items.get(l.item)})).filter(l=>l.it);if(face)ls.push({...face,it:{img:face.img,w:face.w0,h:face.h0}});return ls.sort((a,b)=>a.z-b.z)}
+const lyrStyle=l=>`left:${l.x}%;top:${l.y}%;width:${l.w}%;transform:translateX(-50%) rotate(${l.rot||0}deg) scaleX(${l.flip?-1:1})${l.lid==='face'&&l.oval?';clip-path:ellipse(42% 47% at 50% 46%)':''}`;
+function stageHTML(doll,face,sel){const ls=layersFor(doll,face);
+  return bodySVG(st.profile.skin,!!face)+ls.map(l=>`<img class="lyr" data-lid="${esc(l.lid)}" src="${esc(imgUrl(l.it.img))}" alt="" draggable="false" style="${lyrStyle(l)};z-index:${l.z}">`).join('')
+   +(sel?ls.filter(l=>l.lid===sel).map(l=>`<div class="selbox" id="selbox" style="${lyrStyle(l)};aspect-ratio:${(l.it.w||1)}/${(l.it.h||1)};z-index:99"></div>`).join(''):'')}
+const getL=lid=>lid==='face'?(st.profile.face?Object.assign(st.profile.face,{lid:'face'}):null):st.doll.find(l=>l.lid===lid);
+const metaOf=L=>L.lid==='face'?{w:L.w0,h:L.h0,img:L.img}:st.items.get(L.item);
+
+function renderRoom(){
+  $('#stage').innerHTML=stageHTML(st.doll,faceLayer(),st.sel);
+  $('#pcats').innerHTML=CATS.map(([k,n])=>`<button class="chip" data-c="${k}" aria-pressed="${st.pcat===k}">${n}</button>`).join('');
+  const list=items().filter(i=>i.cat===st.pcat);
+  $('#picker').innerHTML=list.length?list.map(it=>`<button class="pick" data-id="${esc(it.id)}" aria-pressed="${st.doll.some(l=>l.item===it.id)}"><span class="ph"><img src="${esc(imgUrl(it.img))}" alt="" loading="lazy"></span><span>${esc(it.name)}</span></button>`).join(''):`<p class="note">Ngăn ${esc(CATN[st.pcat])} chưa có món nào.</p>`;
+  $('#skins').innerHTML=SKINS.map(c=>`<button data-s="${c}" style="background:${c}" aria-label="Màu da ${c}" aria-pressed="${st.profile.skin===c}"></button>`).join('');
+  $('#faceDel').hidden=!st.profile.face;
+  renderCtl();renderLooks();
+}
+function renderCtl(){const L=st.sel&&getL(st.sel);const el=$('#ctl');
+  if(!L){el.innerHTML='<p class="note" style="margin:0">Chạm một món để mặc lên búp bê, chạm lần nữa để cởi. Kéo đồ trên búp bê để dịch chuyển, dùng hai ngón để phóng to thu nhỏ.</p>';return}
+  const m=metaOf(L);el.innerHTML=`<div class="row" style="justify-content:space-between"><b>${esc(L.lid==='face'?'Khuôn mặt':m&&m.name)}</b><button class="btn sm ghost" id="desel">Xong</button></div>
+  <label>Kích cỡ<input type="range" id="rw" min="4" max="140" step=".5" value="${L.w}"></label>
+  <label>Xoay<input type="range" id="rr" min="-45" max="45" step="1" value="${L.rot||0}"></label>
+  <div class="row">${L.lid==='face'?`<button class="btn sm ghost" id="oval">${L.oval?'Bỏ khung oval':'Cắt khung oval'}</button>`:`<button class="btn sm ghost" id="up">Đưa lên trên</button><button class="btn sm ghost" id="down">Đưa xuống dưới</button><button class="btn sm ghost" id="flip">Lật</button><button class="btn sm ghost" id="off">Cởi ra</button>`}</div>`;
+  const live=()=>{const im=$(`#stage .lyr[data-lid="${CSS.escape(L.lid)}"]`);const sb=$('#selbox');const s=lyrStyle(L);if(im){im.style.cssText=s+';z-index:'+L.z}if(sb){sb.style.cssText=s+`;aspect-ratio:${m.w}/${m.h};z-index:99`}};
+  $('#rw').oninput=e=>{L.w=+e.target.value;live()};$('#rr').oninput=e=>{L.rot=+e.target.value;live()};
+  $('#rw').onchange=$('#rr').onchange=commit;
+  $('#desel').onclick=()=>{st.sel=null;renderRoom()};
+  if(L.lid==='face'){$('#oval').onclick=()=>{L.oval=!L.oval;commit();renderRoom()};return}
+  const zs=()=>st.doll.map(l=>l.z);
+  $('#up').onclick=()=>{L.z=Math.max(...zs())+1;commit();renderRoom()};
+  $('#down').onclick=()=>{L.z=Math.min(...zs())-1;commit();renderRoom()};
+  $('#flip').onclick=()=>{L.flip=!L.flip;commit();renderRoom()};
+  $('#off').onclick=()=>{st.doll=st.doll.filter(l=>l!==L);st.sel=null;commit();renderRoom()};
+}
+let faceT;function commit(){saveDoll();if(st.sel==='face'){clearTimeout(faceT);faceT=setTimeout(()=>saveDoc({...st.profile}).catch(()=>{}),600)}}
+$('#pcats').onclick=e=>{const b=e.target.closest('[data-c]');if(b){st.pcat=b.dataset.c;renderRoom()}};
+$('#picker').onclick=e=>{const b=e.target.closest('[data-id]');const it=b&&st.items.get(b.dataset.id);if(it)wear(it)};
+$('#skins').onclick=e=>{const b=e.target.closest('[data-s]');if(b){st.profile.skin=b.dataset.s;saveDoc({...st.profile}).catch(()=>{});renderRoom()}};
+$('#clearLook').onclick=()=>{st.doll=[];st.sel=null;saveDoll();renderRoom()};
+
+/* hit test with alpha so transparent parts of a PNG don't block the layer below */
+const alphaCache=new Map();
+function alphaMap(src){if(alphaCache.has(src))return alphaCache.get(src);const e={ready:false};alphaCache.set(src,e);
+  loadImg(src).then(i=>{const c=document.createElement('canvas');const s=96/Math.max(i.naturalWidth,i.naturalHeight);c.width=Math.max(1,Math.round(i.naturalWidth*s));c.height=Math.max(1,Math.round(i.naturalHeight*s));
+    const x=c.getContext('2d');x.drawImage(i,0,0,c.width,c.height);e.w=c.width;e.h=c.height;e.d=x.getImageData(0,0,c.width,c.height).data;e.ready=true}).catch(()=>{});return e}
+function hit(px,py){const r=$('#stage').getBoundingClientRect();const ls=layersFor(st.doll,faceLayer()).reverse();
+  for(const l of ls){const w=l.w/100*r.width,h=w*(l.it.h||1)/(l.it.w||1);const cx=r.left+l.x/100*r.width,top=r.top+l.y/100*r.height,cy=top+h/2;
+    const a=-(l.rot||0)*Math.PI/180;let dx=px-cx,dy=py-cy;const rx=dx*Math.cos(a)-dy*Math.sin(a),ry=dx*Math.sin(a)+dy*Math.cos(a);
+    let u=rx/w+.5,v=ry/h+.5;if(l.flip)u=1-u;if(u<0||u>1||v<0||v>1)continue;
+    const m=alphaMap(imgUrl(l.it.img));if(!m.ready)return l.lid;if(m.d[(Math.min(m.h-1,v*m.h|0)*m.w+Math.min(m.w-1,u*m.w|0))*4+3]>25)return l.lid}
+  return null}
+const stage=$('#stage');const ptr=new Map();let drag=null;
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+stage.addEventListener('pointerdown',e=>{
+  ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptr.size===1){const lid=hit(e.clientX,e.clientY);if(!lid){if(st.sel){st.sel=null;renderRoom()}drag=null;return}
+    if(st.sel!==lid){st.sel=lid;renderRoom()}const L=getL(lid);drag={L,sx:e.clientX,sy:e.clientY,ox:L.x,oy:L.y,moved:false}}
+  else if(ptr.size===2&&drag){const[a,b]=[...ptr.values()];drag.pinch={d0:dist(a,b)||1,w0:drag.L.w}}
+  try{stage.setPointerCapture(e.pointerId)}catch{}e.preventDefault()});
+stage.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId)||!drag)return;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});const L=drag.L;const r=stage.getBoundingClientRect();
+  if(drag.pinch&&ptr.size>=2){const[a,b]=[...ptr.values()];L.w=clamp(drag.pinch.w0*dist(a,b)/drag.pinch.d0,4,140)}
+  else if(!drag.pinch){L.x=clamp(drag.ox+(e.clientX-drag.sx)/r.width*100,-20,120);L.y=clamp(drag.oy+(e.clientY-drag.sy)/r.height*100,-20,110)}
+  drag.moved=true;const m=metaOf(L);const s=lyrStyle(L);const im=stage.querySelector(`.lyr[data-lid="${CSS.escape(L.lid)}"]`);if(im)im.style.cssText=s+';z-index:'+L.z;const sb=$('#selbox');if(sb)sb.style.cssText=s+`;aspect-ratio:${m.w}/${m.h};z-index:99`});
+const end=e=>{ptr.delete(e.pointerId);if(ptr.size===0&&drag){if(drag.moved){commit();const w=$('#rw');if(w)w.value=drag.L.w}drag=null}else if(drag&&drag.pinch&&ptr.size<2){drag.pinch=null;const p=[...ptr.values()][0];if(p){drag.sx=p.x;drag.sy=p.y;drag.ox=drag.L.x;drag.oy=drag.L.y}}};
+stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);
+stage.addEventListener('wheel',e=>{const L=st.sel&&getL(st.sel);if(!L)return;e.preventDefault();L.w=clamp(L.w*(e.deltaY<0?1.06:.94),4,140);renderRoom();commit()},{passive:false});
+
+/* face */
+$('#faceFile').onchange=$('#faceCam').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;toast('Đang tách nền ảnh mặt…');
+  try{const k=await cutout(f,()=>{});const c=finalize(k.od,k.m,k.bg,0,false,700);
+    const old=st.profile.face&&st.profile.face.img;const img=await putImage(await toBlob(c));
+    st.profile.face={img,w0:c.width,h0:c.height,x:50,y:2,w:clamp(26*c.width/c.height*1.25,14,40),rot:0,oval:false};
+    await saveDoc({...st.profile});if(old)delImage(old);st.sel='face';renderRoom();toast('Kéo mặt cho khớp cổ, chỉnh cỡ ở thanh bên.');
+  }catch(err){console.error(err);toast('Chưa ghép được ảnh này, thử ảnh khác nhé.')}};
+$('#faceDel').onclick=async()=>{const old=st.profile.face&&st.profile.face.img;st.profile.face=null;if(st.sel==='face')st.sel=null;await saveDoc({...st.profile}).catch(()=>{});delImage(old);renderRoom()};
+
+/* looks */
+$('#saveLook').onclick=async()=>{if(!st.doll.length){toast('Búp bê chưa mặc gì.');return}
+  const n=st.looks.size+1;const look={id:'lk_'+uid(),kind:'look',name:'Bộ phối '+n,layers:st.doll.map(({lid,item,x,y,w,rot,flip,z})=>({lid,item,x,y,w,rot,flip,z})),created:Date.now()};
+  try{await saveDoc(look);renderLooks();toast('Đã lưu “'+look.name+'”')}catch{}};
+function renderLooks(){const ls=[...st.looks.values()].sort((a,b)=>b.created-a.created);$('#lookCount').textContent=ls.length?ls.length+' bộ':'';
+  $('#looks').innerHTML=ls.length?ls.map(l=>`<div class="look"><div class="mini"><div class="stage">${stageHTML(l.layers||[],faceLayer(),null)}</div></div><b>${esc(l.name)}</b><div class="row"><button class="btn sm ghost" data-wear="${esc(l.id)}">Mặc</button><button class="btn sm ghost" data-del="${esc(l.id)}">Xóa</button></div></div>`).join(''):'<p class="note">Phối xong bấm “Lưu bộ này” để giữ lại.</p>'}
+$('#looks').onclick=async e=>{const w=e.target.closest('[data-wear]'),d=e.target.closest('[data-del]');
+  if(w){const l=st.looks.get(w.dataset.wear);st.doll=(l.layers||[]).map(x=>({...x}));st.sel=null;saveDoll();renderRoom();scrollTo({top:0,behavior:'smooth'})}
+  if(d){if(d.dataset.armed){await delDoc(d.dataset.del);renderLooks()}else{d.dataset.armed=1;d.textContent='Chắc chưa?'}}};
+
+/* export png */
+$('#dlLook').onclick=async()=>{if(!S.downloads)return;try{
+  const W=800,H=1600,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#F3F0E7';x.fillRect(0,0,W,H);
+  const face=faceLayer();const svg=bodySVG(st.profile.skin,!!face).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1600" ');
+  x.drawImage(await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)),0,0,W,H);
+  for(const l of layersFor(st.doll,face)){const i=await loadImg(imgUrl(l.it.img));const w=l.w/100*W,h=w*i.naturalHeight/i.naturalWidth;
+    x.save();x.translate(l.x/100*W,l.y/100*H+h/2);x.rotate((l.rot||0)*Math.PI/180);x.scale(l.flip?-1:1,1);
+    if(l.lid==='face'&&l.oval){x.beginPath();x.ellipse(0,-h*.04,w*.42,h*.47,0,0,7);x.clip()}x.drawImage(i,-w/2,-h/2,w,h);x.restore()}
+  await S.downloads.save({filename:'bo-phoi.png',data:await toBlob(c)})}catch(e){if(e&&e.code!=='cancelled')toast('Chưa tải được ảnh.')}};
+
+/* ---------- suggestions ---------- */
+function renderIdeasNote(){$('#aiNote').textContent=AI.s?'Claude sẽ xem cả tủ và chọn bộ hợp nhất. Mất khoảng 10–40 giây.':'Đang dùng gợi ý nhanh theo màu và phong cách. Mở app trong Claude để có stylist AI.'}
+$('#occ').innerHTML=OCC.map(([k,n])=>`<button class="chip" data-o="${k}" aria-pressed="${st.occs.has(k)}">${n}</button>`).join('');
+$('#wx').innerHTML=WX.map(([k,n])=>`<button class="chip" data-w="${k}" aria-pressed="${st.wx===k}">${n}</button>`).join('');
+$('#occ').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const k=b.dataset.o;st.occs.has(k)?st.occs.delete(k):st.occs.add(k);b.setAttribute('aria-pressed',st.occs.has(k))};
+$('#wx').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;st.wx=b.dataset.w;for(const x of $('#wx').children)x.setAttribute('aria-pressed',x===b)};
+let sugs=[];let ctl=null;
+function harm(a,b){if(neutral(a)||neutral(b))return 2;const d=Math.abs(hsl(a).h-hsl(b).h)%360,dd=Math.min(d,360-d);return dd<35?1.5:Math.abs(dd-180)<35?1:-1.5}
+function quickSuggest(){const all=items();const by=k=>all.filter(i=>i.cat===k);const want=[...new Set(OCC.filter(o=>!st.occs.size||st.occs.has(o[0])).flatMap(o=>o[2]))];
+  const sc=i=>(i.style||[]).filter(s=>want.includes(s)).length*2+(st.wx==='nong'&&i.season==='lạnh'?-3:0)+(st.wx==='lanh'&&i.season==='nóng'?-3:0)+(i.fav?1:0)+Math.random()*1.5;
+  const pick=a=>a.length?a.map(i=>[sc(i),i]).sort((x,y)=>y[0]-x[0])[0][1]:null;
+  const tops=by('ao'),bots=[...by('quan'),...by('chanvay')],dresses=by('vay');const res=[],seen=new Set();
+  for(let n=0;n<80&&res.length<3;n++){let base;
+    if(dresses.length&&(!tops.length||!bots.length||Math.random()<.3))base=[dresses[Math.random()*dresses.length|0]];
+    else if(tops.length&&bots.length)base=[tops[Math.random()*tops.length|0],bots[Math.random()*bots.length|0]];else break;
+    const set=[...base];if((st.wx==='lanh'||st.wx==='mat'||st.wx==='mua')&&by('aokhoac').length)set.push(pick(by('aokhoac')));
+    for(const k of['giay','tui'])if(by(k).length)set.push(pick(by(k)));
+    const key=set.map(i=>i.id).sort().join();if(seen.has(key))continue;seen.add(key);
+    let s=set.reduce((a,i)=>a+sc(i),0);for(let i=0;i<set.length;i++)for(let j=i+1;j<set.length;j++)s+=harm(set[i].hex,set[j].hex);res.push([s,set])}
+  return res.sort((a,b)=>b[0]-a[0]).slice(0,3).map(([,set],i)=>({title:['Bộ gợi ý số 1','Bộ gợi ý số 2','Bộ gợi ý số 3'][i],items:set.map(x=>x.id),
+    why:'Phối '+set.map(x=>x.name.toLowerCase()).join(', ')+'. Màu '+[...new Set(set.flatMap(x=>x.colors||[]))].slice(0,3).join(', ')+' đi cùng nhau hài hòa.',tip:''}))}
+$('#go').onclick=async()=>{const all=items();
+  if(!all.some(i=>i.cat==='vay')&&!(all.some(i=>i.cat==='ao')&&all.some(i=>['quan','chanvay'].includes(i.cat)))){toast('Cần ít nhất 1 áo + 1 quần/chân váy, hoặc 1 váy đầm.');return}
+  if(!AI.s){sugs=quickSuggest();renderSug();return}
+  const occ=st.occs.size?OCC.filter(o=>st.occs.has(o[0])).map(o=>o[1]).join(', '):'không giới hạn',wx=WX.find(w=>w[0]===st.wx)[1];
+  const lines=all.slice(0,250).map(i=>[i.id,i.name,CATN[i.cat]+(i.acc?'/'+i.acc:''),i.type,(i.colors||[]).join('+'),(i.style||[]).join('+'),i.season,(i.fav?'yêu thích ':'')+(w=>w.n?'đã mặc '+w.n+' lần, lần cuối '+w.last:'chưa mặc lần nào')(wearOf(i.id))].join(' | ')).join('\n');
+  ctl=new AbortController();$('#go').disabled=true;$('#stop').hidden=false;$('#sug').innerHTML='<p class="note"><span class="spin"></span> Claude đang lục tủ của bạn…</p>';
+  try{const r=await AI.s.json(`Bạn là stylist riêng của một người phụ nữ Việt Nam. Đây là tủ đồ của cô ấy (mỗi dòng: id | tên | ngăn | loại | màu | phong cách | mùa | ghi chú):
+${lines}
+
+Hoàn cảnh: dịp ${occ}; thời tiết ${wx}.${st.occs.size>1?' Người dùng chọn nhiều dịp: có thể đưa ra bộ mặc chuyển được giữa các dịp, hoặc mỗi bộ hợp một dịp; nói rõ bộ hợp dịp nào trong "why".':''}${$('#wish').value.trim()?' Mong muốn thêm: '+$('#wish').value.trim().slice(0,300):''}
+Tạo 4 bộ phối khác nhau, CHỈ dùng id có trong danh sách. Mỗi bộ gồm (1 áo + 1 quần hoặc chân váy) HOẶC (1 váy đầm); có thể thêm 1 áo khoác, 1 đôi giày, 1 túi, tối đa 2 phụ kiện. Ưu tiên màu hài hòa, hợp dịp và thời tiết; nên đưa vào vài món lâu chưa mặc hoặc chưa mặc lần nào nếu hợp.
+Trả về DUY NHẤT một JSON array: [{"title":"tên bộ 2-5 từ","items":["id",...],"why":"1-2 câu tiếng Việt vì sao hợp","tip":"1 mẹo ngắn, có thể gợi ý món nên mua thêm"}]`,{signal:ctl.signal,cache:false});
+    sugs=(Array.isArray(r)?r:[]).map(o=>({title:String(o.title||'Bộ phối'),items:(Array.isArray(o.items)?o.items:[]).map(String).filter(id=>st.items.has(id)),why:String(o.why||''),tip:String(o.tip||'')})).filter(o=>o.items.length);
+    if(!sugs.length)sugs=quickSuggest();renderSug();
+  }catch(e){if(e&&e.code==='cancelled')$('#sug').innerHTML='';else{if(aiDead(e)){AI.s=null;renderIdeasNote()}sugs=quickSuggest();renderSug();toast(e&&e.code==='rate_limited'?'Claude đang bận, đây là gợi ý nhanh.':'Dùng gợi ý nhanh thay cho Claude lần này.')}}
+  finally{$('#go').disabled=false;$('#stop').hidden=true}};
+$('#stop').onclick=()=>ctl&&ctl.abort();
+const layoutOf=ids=>{const saved=st.doll;st.doll=[];for(const id of ids){const it=st.items.get(id);if(it){const g=groupOf(it);st.doll=st.doll.filter(l=>groupOf(st.items.get(l.item))!==g);st.doll.push(place(it))}}const out=st.doll;st.doll=saved;return out};
+function renderSug(){$('#sug').innerHTML=sugs.map((o,i)=>`<article class="outfit"><div class="mini"><div class="stage">${stageHTML(layoutOf(o.items),faceLayer(),null)}</div></div><div><h4>${esc(o.title)}</h4>
+  <div class="thumbs">${o.items.map(id=>`<img src="${esc(imgUrl(st.items.get(id).img))}" alt="${esc(st.items.get(id).name)}" title="${esc(st.items.get(id).name)}">`).join('')}</div>
+  <p>${esc(o.why)}</p>${o.tip?`<p class="tip">${esc(o.tip)}</p>`:''}<div class="row"><button class="btn sm" data-try="${i}">Mặc thử</button><button class="btn sm ghost" data-keep="${i}">Lưu bộ</button><button class="btn sm ghost" data-log="${i}">Ghi nhật ký</button></div></div></article>`).join('')||'<p class="note">Chưa ghép được bộ nào.</p>'}
+$('#sug').onclick=async e=>{const t=e.target.closest('[data-try]'),k=e.target.closest('[data-keep]'),lg=e.target.closest('[data-log]');
+  if(lg)openOotd(null,{tags:sugs[+lg.dataset.log].items,occs:[...st.occs]});
+  if(t){st.doll=layoutOf(sugs[+t.dataset.try].items);st.sel=null;saveDoll();show('room')}
+  if(k){const o=sugs[+k.dataset.keep];try{await saveDoc({id:'lk_'+uid(),kind:'look',name:o.title,layers:layoutOf(o.items),created:Date.now()});k.textContent='Đã lưu';k.disabled=true}catch{}}};
+
+/* ---------- wardrobe as pictures for Claude: numbered contact sheets ---------- */
+async function wardrobeForAI(extraImgs){const all=items().slice(0,300);const per=48,cols=8,cell=150;
+  const nSheets=Math.max(0,Math.min(Math.ceil(all.length/per),(AI.maxImg||1)-extraImgs,3));const sheets=[];
+  for(let sh=0;sh<nSheets;sh++){const part=all.slice(sh*per,(sh+1)*per);const rows=Math.ceil(part.length/cols);const c=newCanvas(cols*cell,rows*cell),x=c.getContext('2d');
+    x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.font='bold 20px sans-serif';
+    for(let i=0;i<part.length;i++){const cx=(i%cols)*cell,cy=((i/cols)|0)*cell;
+      try{const im=await loadImg(imgUrl(part[i].img));const sc=Math.min((cell-20)/im.naturalWidth,(cell-36)/im.naturalHeight);x.drawImage(im,cx+(cell-im.naturalWidth*sc)/2,cy+28+(cell-36-im.naturalHeight*sc)/2,im.naturalWidth*sc,im.naturalHeight*sc)}catch{}
+      x.strokeStyle='#ddd';x.strokeRect(cx+.5,cy+.5,cell-1,cell-1);x.fillStyle='#1A0905';x.fillText(String(sh*per+i+1),cx+6,cy+22)}
+    sheets.push(await toBlob(c,'image/jpeg',.85))}
+  const shown=nSheets*per;
+  const lines=all.map((i,k)=>[k+1,i.id,i.name,CATN[i.cat]+(i.acc?'/'+i.acc:''),i.type,(i.colors||[]).join('+')].join(' | ')+(k>=shown?' | (không có trong ảnh tủ đồ)':'')).join('\n');
+  return{sheets,lines}}
+
+/* ---------- inspiration photo -> similar items I own ---------- */
+const IN={cur:null,ctl:null};
+function inspDoc(){return IN.cur}
+function renderInspList(){const arr=[...st.inspo.values()].sort((a,b)=>(b.created||0)-(a.created||0));$('#inspCount').textContent=arr.length?arr.length+' ảnh':'';
+  $('#inspList').innerHTML=arr.length?arr.map(o=>`<button class="dcard" data-in="${esc(o.id)}"><div class="pic">${o.photo&&imgUrl(o.photo)?`<img src="${esc(imgUrl(o.photo))}" alt="" loading="lazy">`:''}</div><b>${esc(o.title||'Ảnh mẫu')}</b><span class="dthumbs">${(o.pieces||[]).map(p=>st.items.get(p.match)).filter(Boolean).slice(0,5).map(it=>`<img src="${esc(imgUrl(it.img))}" alt="${esc(it.name)}">`).join('')}</span></button>`).join(''):'<p class="note">Chưa có ảnh mẫu nào. Thêm một ảnh outfit bạn thích để bắt đầu.</p>'}
+function renderInsp(){const el=$('#inspCur');const o=IN.cur;if(!o){el.innerHTML='';return}
+  const src=o.preview||(o.photo?imgUrl(o.photo):'');const thumb=id=>{const it=st.items.get(id);return it?`<img src="${esc(imgUrl(it.img))}" alt="${esc(it.name)}" title="${esc(it.name)}">`:''};
+  const pieces=(o.pieces||[]).map((p,i)=>{const opts=[p.match,...(p.alts||[])].filter((id,k,a)=>id&&st.items.has(id)&&a.indexOf(id)===k);
+    return `<div class="piece"><div class="pd"><b>${esc(p.part||'Món')}</b>${esc(p.desc||'')}${p.match&&st.items.get(p.match)?` → <span>${esc(st.items.get(p.match).name)}</span>`:''}</div>
+      <div class="pm">${opts.length?opts.map(id=>`<button data-pi="${i}" data-pick="${esc(id)}" aria-pressed="${id===p.match}" aria-label="Chọn ${esc(st.items.get(id).name)}">${thumb(id)}</button>`).join(''):`<span class="none">Chưa có trong tủ${p.buy?' · gợi ý: '+esc(p.buy):''}</span>`}<button class="x" data-drop="${i}" aria-label="Bỏ món này">✕</button></div></div>`}).join('');
+  const matched=(o.pieces||[]).filter(p=>p.match&&st.items.has(p.match)).length;
+  el.innerHTML=`<article class="inspo"><div class="pic">${src?`<img src="${esc(src)}" alt="Ảnh mẫu">`:''}</div><div>
+    <h4>${esc(o.title||'Ảnh mẫu')}</h4>${o.busy?`<p class="note"><span class="spin"></span> ${esc(o.busy)}</p><button class="btn sm ghost" id="inStop">Dừng</button>`:''}
+    ${o.msg?`<p class="note">${esc(o.msg)}</p>`:''}
+    <div>${pieces}</div>${o.tip?`<p class="tip note">${esc(o.tip)}</p>`:''}
+    ${o.busy?'':`<p class="note">${matched?`Tìm được ${matched} món tương tự trong tủ. Chạm vào ảnh nhỏ để đổi sang món khác.`:''}</p>
+    <div class="row"><button class="btn sm" id="inTry"${matched?'':' disabled'}>Mặc thử</button><button class="btn sm ghost" id="inSave">${o.id?'Lưu thay đổi':'Lưu ảnh mẫu'}</button><button class="btn sm ghost" id="inLog"${matched?'':' disabled'}>Ghi nhật ký</button>${AI.s&&AI.img&&!AI.off?'<button class="btn sm ghost" id="inAgain">Claude tìm lại</button>':''}${o.id?'<button class="btn sm ghost" id="inDel">Xóa</button>':''}</div>
+    <details class="pickMore"${(o.pieces||[]).length?'':' open'}><summary>Tự chọn thêm món của bạn</summary><div class="chips" id="inCats"></div><div class="tagGrid" id="inItems"></div></details>`}
+  </div></article>`;
+  if(!o.busy)renderInPick()}
+function renderInPick(){const o=IN.cur;if(!o||!$('#inItems'))return;const cat=IN.cat||'ao';const picked=new Set((o.pieces||[]).map(p=>p.match));
+  $('#inCats').innerHTML=CATS.map(([k,n])=>`<button class="chip" data-c="${k}" aria-pressed="${cat===k}">${n}</button>`).join('');
+  const list=items().filter(i=>i.cat===cat);
+  $('#inItems').innerHTML=list.length?list.map(it=>`<button class="tag" data-add="${esc(it.id)}" aria-pressed="${picked.has(it.id)}"><span class="ph"><img src="${esc(imgUrl(it.img))}" alt="" loading="lazy"></span><span>${esc(it.name)}</span></button>`).join(''):'<p class="note">Ngăn này chưa có món nào.</p>'}
+async function inspAsk(){const o=IN.cur;if(!AI.s||!AI.img||AI.off){o.msg='Tự nhận diện ảnh mẫu chỉ chạy khi mở app trong Claude. Bạn vẫn có thể tự chọn món tương tự bên dưới.';renderInsp();return}
+  if(!st.items.size){o.msg='Tủ đồ còn trống, hãy thêm vài món trước nhé.';renderInsp();return}
+  o.busy='Claude đang so ảnh mẫu với tủ đồ của bạn…';o.msg='';renderInsp();IN.ctl=new AbortController();
+  try{let blob=o.blob;if(!blob){const i=await loadImg(imgUrl(o.photo));const c=newCanvas(i.naturalWidth,i.naturalHeight);c.getContext('2d').drawImage(i,0,0);blob=await toBlob(c,'image/jpeg',.88)}
+    const W=await wardrobeForAI(1);
+    const r=await AI.s.json(`Ảnh 1 là ảnh outfit mẫu mà người dùng thích.${W.sheets.length?` Ảnh 2${W.sheets.length>1?' đến '+(W.sheets.length+1):''} là tủ đồ của họ: mỗi món có số thứ tự ở góc trên bên trái.`:''}
+Danh sách tủ đồ (số | id | tên | ngăn | loại | màu):
+${W.lines}
+
+Việc cần làm: liệt kê từng món nhìn thấy trong ảnh mẫu (áo, quần/chân váy/váy đầm, áo khoác, giày, túi, phụ kiện). Với mỗi món, chọn món giống nhất trong tủ (cùng loại; màu, chất liệu, kiểu dáng gần giống). Nếu tủ không có món đủ giống thì "match" là null và gợi ý ngắn nên tìm mua gì. "alts" là tối đa 2 món khác trong tủ cũng thay được.
+Trả về DUY NHẤT JSON: {"title":"tên phong cách 2-5 từ tiếng Việt","pieces":[{"part":"Áo","desc":"mô tả ngắn món trong ảnh mẫu","match":"id hoặc null","alts":["id"],"buy":"gợi ý mua nếu chưa có, hoặc chuỗi rỗng"}],"tip":"1 câu mẹo để phối giống ảnh mẫu"}`,
+      {images:[blob,...W.sheets],signal:IN.ctl.signal,cache:false});
+    const ok=id=>id&&st.items.has(String(id))?String(id):null;
+    o.pieces=(r&&Array.isArray(r.pieces)?r.pieces:[]).slice(0,10).map(p=>({part:String(p.part||'').slice(0,30),desc:String(p.desc||'').slice(0,120),match:ok(p.match),alts:(Array.isArray(p.alts)?p.alts:[]).map(ok).filter(Boolean).slice(0,2),buy:String(p.buy||'').slice(0,100)}));
+    o.title=String(r&&r.title||o.title||'Ảnh mẫu').slice(0,50);o.tip=String(r&&r.tip||'').slice(0,200);
+    if(!o.pieces.length)o.msg='Claude chưa nhận ra món nào trong ảnh này. Bạn tự chọn món bên dưới nhé.';
+  }catch(e){if(e&&e.code==='cancelled')o.msg='Đã dừng.';else{if(aiDead(e))AI.off=true;o.msg=e&&e.code==='rate_limited'?'Claude đang bận, thử lại sau ít phút nhé.':'Chưa nhận diện được ảnh này. Bạn tự chọn món bên dưới nhé.'}}
+  o.busy='';renderInsp()}
+$('#ideaMode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;for(const x of $('#ideaMode').children)x.setAttribute('aria-pressed',x===b);
+  $('#insp').hidden=b.dataset.m!=='insp';$('#occBox').hidden=b.dataset.m==='insp';if(b.dataset.m==='insp')renderInspList()};
+$('#inspFile').onchange=$('#inspCam').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const c=await fileToCanvas(f,1400);const blob=await toBlob(c,'image/jpeg',.88);if(IN.cur&&IN.cur.preview)URL.revokeObjectURL(IN.cur.preview);
+    IN.cur={id:null,blob,preview:URL.createObjectURL(blob),photo:null,title:'Ảnh mẫu mới',pieces:[],tip:''};IN.cat='ao';renderInsp();inspAsk()}catch{toast('Chưa đọc được ảnh này.')}};
+$('#inspCur').onclick=async e=>{const o=IN.cur;if(!o)return;const t=e.target;
+  const pk=t.closest('[data-pick]');if(pk){const p=o.pieces[+pk.dataset.pi];const cur=p.match;p.alts=[cur,...(p.alts||[])].filter(x=>x&&x!==pk.dataset.pick).slice(0,3);p.match=pk.dataset.pick;renderInsp();return}
+  const dr=t.closest('[data-drop]');if(dr){o.pieces.splice(+dr.dataset.drop,1);renderInsp();return}
+  const cb=t.closest('#inCats [data-c]');if(cb){IN.cat=cb.dataset.c;renderInPick();return}
+  const ad=t.closest('[data-add]');if(ad){const id=ad.dataset.add,it=st.items.get(id);const k=o.pieces.findIndex(p=>p.match===id);
+    if(k>=0)o.pieces.splice(k,1);else o.pieces.push({part:CATN[it.cat],desc:'Món bạn tự chọn',match:id,alts:[],buy:''});const open=!!t.closest('details[open]');renderInsp();if(open){const d=$('details.pickMore');if(d)d.open=true}return}
+  if(t.closest('#inStop')){IN.ctl&&IN.ctl.abort();return}
+  if(t.closest('#inAgain')){inspAsk();return}
+  const ids=o.pieces.map(p=>p.match).filter(id=>id&&st.items.has(id));
+  if(t.closest('#inTry')){st.doll=layoutOf(ids);st.sel=null;saveDoll();show('room');return}
+  if(t.closest('#inLog')){openOotd(null,{tags:ids});return}
+  if(t.closest('#inSave')){const b=t.closest('#inSave');b.disabled=true;
+    try{let photo=o.photo;if(o.blob){photo=await putImage(o.blob);o.blob=null}
+      const doc={id:o.id||'in_'+uid(),kind:'inspo',photo,title:o.title,pieces:o.pieces,tip:o.tip||'',created:o.created||Date.now()};await saveDoc(doc);
+      o.id=doc.id;o.photo=photo;o.created=doc.created;toast('Đã lưu ảnh mẫu');renderInsp();renderInspList()}catch{b.disabled=false}return}
+  const dl=t.closest('#inDel');if(dl){if(!dl.dataset.armed){dl.dataset.armed=1;dl.textContent='Bấm lần nữa để xóa';return}
+    await delDoc(o.id);delImage(o.photo);IN.cur=null;renderInsp();renderInspList();toast('Đã xóa ảnh mẫu')}};
+$('#inspList').onclick=e=>{const b=e.target.closest('[data-in]');if(!b)return;const d=st.inspo.get(b.dataset.in);if(!d)return;
+  IN.cur={...d,pieces:(d.pieces||[]).map(p=>({...p,alts:[...(p.alts||[])]})),blob:null,preview:null};IN.cat='ao';renderInsp();$('#inspCur').scrollIntoView({behavior:'smooth',block:'start'})};
+
+/* ---------- OOTD diary ---------- */
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtDate=s=>{const d=new Date(s+'T00:00');if(isNaN(d))return String(s||'');return['CN','T2','T3','T4','T5','T6','T7'][d.getDay()]+', '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()};
+const ootds=()=>[...st.ootd.values()].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||(b.created||0)-(a.created||0));
+function wearOf(id){const es=ootds().filter(o=>(o.tags||[]).includes(id));return{n:es.length,last:es[0]&&es[0].date,es}}
+const wearCount=id=>{let n=0;for(const o of st.ootd.values())if((o.tags||[]).includes(id))n++;return n};
+const occName=k=>(OCC.find(o=>o[0]===k)||[,''])[1];
+const occsOf=o=>Array.isArray(o.occs)?o.occs:(o.occ?[o.occ]:[]);const occNames=o=>occsOf(o).map(occName).filter(Boolean).join(', ');
+const tagged=o=>(o.tags||[]).map(id=>st.items.get(id)).filter(Boolean);
+const picHTML=o=>o.photo&&imgUrl(o.photo)?`<img src="${esc(imgUrl(o.photo))}" alt="" loading="lazy">`:`<div class="collage"${tagged(o).length===1?' style="grid-template-columns:1fr"':''}>${tagged(o).slice(0,4).map(it=>`<img src="${esc(imgUrl(it.img))}" alt="">`).join('')}</div>`;
+function renderDiary(){const el=$('#diaryList');const q=$('#dq').value.trim().toLowerCase();const all=ootds();
+  if(!all.length){el.innerHTML='<div class="empty"><p>Nhật ký còn trống. Bấm “+ Thêm OOTD” để lưu bộ đồ hôm nay, rồi tag các món trong tủ.</p></div>';return}
+  const list=all.filter(o=>!q||[o.note,occNames(o),fmtDate(o.date),...tagged(o).map(i=>i.name)].join(' ').toLowerCase().includes(q));
+  if(!list.length){el.innerHTML='<p class="empty">Không có ngày nào khớp.</p>';return}
+  const groups=new Map();for(const o of list){const k=String(o.date||'').slice(0,7);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(o)}
+  el.innerHTML=[...groups].map(([k,os])=>`<h3>Tháng ${esc(k.slice(5,7))}/${esc(k.slice(0,4))} <small>${os.length} lần mặc</small></h3><div class="dgrid">${os.map(o=>{const ts=tagged(o);
+    return `<button class="dcard" data-od="${esc(o.id)}"><div class="pic">${picHTML(o)}</div><b>${esc(fmtDate(o.date))}</b>${occsOf(o).length||o.note?`<span class="dmeta">${esc([occNames(o),o.note].filter(Boolean).join(' · '))}</span>`:''}
+      <span class="dthumbs">${ts.slice(0,5).map(it=>`<img src="${esc(imgUrl(it.img))}" alt="${esc(it.name)}" title="${esc(it.name)}">`).join('')}${ts.length>5?`<b>+${ts.length-5}</b>`:''}</span></button>`}).join('')}</div>`).join('')}
+$('#dq').oninput=renderDiary;
+$('#diaryList').onclick=e=>{const b=e.target.closest('[data-od]');if(b)openOotd(b.dataset.od)};
+$('#newOotd').onclick=()=>openOotd(null);
+$('#logLook').onclick=()=>{if(!st.doll.length){toast('Búp bê chưa mặc gì.');return}openOotd(null,{tags:st.doll.map(l=>l.item)})};
+function renderWorn(id){const box=$('#wornBox');if(!box)return;const w=wearOf(id);
+  box.innerHTML=w.n?`<h3 style="margin:14px 0 6px">Đã mặc ${w.n} lần <small>lần cuối ${esc(fmtDate(w.last))}</small></h3><div class="worn">${w.es.map(o=>`<button type="button" data-od="${esc(o.id)}"><div class="pic">${picHTML(o)}</div>${esc(fmtDate(o.date).split(', ')[1]||'')}</button>`).join('')}</div>`
+   :'<p class="note" style="margin-top:12px">Chưa có trong nhật ký. Tag món này khi thêm OOTD để xem lại cách bạn đã phối.</p>';
+  box.onclick=e=>{const b=e.target.closest('[data-od]');if(b){closeSheet();openOotd(b.dataset.od)}}}
+
+const OD={};
+function odRenderPhoto(){const u=OD.preview||(OD.photo?imgUrl(OD.photo):'');
+  $('#odPhoto').innerHTML=u?`<img src="${esc(u)}" alt="Ảnh OOTD">`:'<span>Chưa có ảnh.<br>Có thể chỉ tag món đồ rồi lưu.</span>';
+  $('#odNoPhoto').hidden=!u;$('#odAI').hidden=!(u&&AI.s&&AI.img&&!AI.off)}
+function odRenderItems(){const q=OD.q.toLowerCase();
+  $('#odCats').innerHTML=[['all','Tất cả'],['sel','Đã chọn'],...CATS].map(([k,n])=>`<button class="chip" data-c="${k}" aria-pressed="${OD.cat===k}">${n}${k==='sel'?`<b>${OD.tags.size}</b>`:''}</button>`).join('');
+  let list=items();if(OD.cat==='sel')list=list.filter(i=>OD.tags.has(i.id));else if(OD.cat!=='all')list=list.filter(i=>i.cat===OD.cat);if(q)list=list.filter(i=>match(i,q));
+  $('#odItems').innerHTML=list.length?list.map(it=>`<button class="tag" data-id="${esc(it.id)}" aria-pressed="${OD.tags.has(it.id)}"><span class="ph"><img src="${esc(imgUrl(it.img))}" alt="" loading="lazy"></span><span>${esc(it.name)}</span></button>`).join(''):'<p class="note">Không có món nào ở đây.</p>';
+  $('#odCount').textContent=OD.tags.size?OD.tags.size+' món đã chọn':''}
+function openOotd(id,preset={}){const o=id?st.ootd.get(id):null;if(id&&!o)return;
+  if(OD.preview)URL.revokeObjectURL(OD.preview);
+  Object.assign(OD,{o,tags:new Set(o?(o.tags||[]).filter(t=>st.items.has(t)):(preset.tags||[])),photo:o?o.photo:null,blob:null,preview:null,occs:new Set(o?occsOf(o):(preset.occs||[])),cat:'all',q:'',armed:false});
+  $('#odT').textContent=o?'OOTD '+(fmtDate(o.date).split(', ')[1]||''):'OOTD mới';$('#odDate').value=o?o.date:today();$('#odNote').value=o?o.note||'':'';$('#odQ').value='';
+  $('#odDel').hidden=!o;$('#odDel').textContent='Xóa';
+  $('#odOcc').innerHTML=OCC.map(([k,n])=>`<button class="chip" type="button" data-o="${k}" aria-pressed="${OD.occs.has(k)}">${n}</button>`).join('');
+  odRenderPhoto();odRenderItems();$('#od').hidden=false}
+function closeOotd(){$('#od').hidden=true;if(OD.preview)URL.revokeObjectURL(OD.preview);OD.preview=null;OD.blob=null}
+$('#odCancel').onclick=closeOotd;
+$('#odOcc').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const k=b.dataset.o;OD.occs.has(k)?OD.occs.delete(k):OD.occs.add(k);b.setAttribute('aria-pressed',OD.occs.has(k))};
+$('#odCats').onclick=e=>{const b=e.target.closest('[data-c]');if(b){OD.cat=b.dataset.c;odRenderItems()}};
+$('#odQ').oninput=e=>{OD.q=e.target.value.trim();odRenderItems()};
+$('#odItems').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;const id=b.dataset.id;OD.tags.has(id)?OD.tags.delete(id):OD.tags.add(id);b.setAttribute('aria-pressed',OD.tags.has(id));
+  $('#odCount').textContent=OD.tags.size?OD.tags.size+' món đã chọn':'';const sel=$('#odCats [data-c=sel] b');if(sel)sel.textContent=OD.tags.size};
+$('#odFile').onchange=$('#odCam').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const c=await fileToCanvas(f,1400);OD.blob=await toBlob(c,'image/jpeg',.86);if(OD.preview)URL.revokeObjectURL(OD.preview);OD.preview=URL.createObjectURL(OD.blob);odRenderPhoto()}catch{toast('Chưa đọc được ảnh này.')}};
+$('#odNoPhoto').onclick=()=>{OD.blob=null;if(OD.preview)URL.revokeObjectURL(OD.preview);OD.preview=null;OD.photo=null;odRenderPhoto()};
+$('#odAI').onclick=async()=>{const b=$('#odAI');b.disabled=true;b.textContent='Claude đang xem…';
+  try{let blob=OD.blob;if(!blob){const i=await loadImg(imgUrl(OD.photo));const c=newCanvas(i.naturalWidth,i.naturalHeight);c.getContext('2d').drawImage(i,0,0);blob=await toBlob(c,'image/jpeg',.86)}
+    const W=await wardrobeForAI(1);
+    const r=await AI.s.json(`Ảnh 1 là một bộ trang phục (OOTD) một người phụ nữ đang mặc.${W.sheets.length?' Các ảnh sau là tủ đồ của cô ấy, mỗi món có số thứ tự ở góc.':''} Danh sách tủ đồ (số | id | tên | ngăn | loại | màu):
+${W.lines}
+
+Hãy chọn những món trong danh sách xuất hiện trong ảnh (giống về loại, màu, kiểu dáng). Chỉ chọn khi khá chắc chắn, mỗi loại thường chỉ 1 món.
+Trả về DUY NHẤT JSON: {"ids":["id",...]}`,{images:[blob,...W.sheets],cache:false});
+    const ids=(r&&Array.isArray(r.ids)?r.ids:Array.isArray(r)?r:[]).map(String).filter(id=>st.items.has(id));let n=0;for(const id of ids)if(!OD.tags.has(id)){OD.tags.add(id);n++}
+    OD.cat=n?'sel':OD.cat;odRenderItems();toast(ids.length?'Claude đã chọn '+ids.length+' món, bạn kiểm tra lại nhé.':'Claude chưa thấy món nào trong tủ khớp với ảnh.');
+  }catch(e){if(aiDead(e)){AI.off=true;odRenderPhoto()}toast('Chưa nhận diện được, bạn tự tag nhé.')}
+  b.disabled=false;b.textContent='Claude nhận diện món'};
+$('#odSave').onclick=async()=>{if(!OD.blob&&!OD.photo&&!OD.tags.size){toast('Thêm ảnh hoặc tag ít nhất 1 món nhé.');return}
+  const b=$('#odSave');b.disabled=true;b.textContent='Đang lưu…';const o=OD.o;
+  try{let photo=OD.photo;if(OD.blob)photo=await putImage(OD.blob);
+    const doc={id:o?o.id:'od_'+uid(),kind:'ootd',date:$('#odDate').value||today(),note:$('#odNote').value.trim(),occs:[...OD.occs],tags:[...OD.tags],photo:photo||null,created:o?o.created:Date.now()};
+    await saveDoc(doc);if(o&&o.photo&&o.photo!==photo)delImage(o.photo);
+    closeOotd();renderCloset();if(!$('#v-diary').hidden)renderDiary();toast(o?'Đã cập nhật nhật ký':'Đã ghi vào nhật ký '+fmtDate(doc.date));
+  }catch(e){console.error(e)}b.disabled=false;b.textContent='Lưu'};
+$('#odDel').onclick=async e=>{if(!OD.armed){OD.armed=true;e.target.textContent='Bấm lần nữa để xóa';return}const o=OD.o;await delDoc(o.id);delImage(o.photo);closeOotd();renderAll();toast('Đã xóa khỏi nhật ký')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#od').hidden)closeOotd()});
+
+/* ---------- account sheet ---------- */
+$('#mode').onclick=()=>{if(S.mode==='server'){const u=S.user||{};
+    $('#sheet').innerHTML=`<div style="grid-column:1/-1"><h2>Tài khoản</h2><p><b>${esc(u.name)}</b><br><span class="note">${esc(u.email)}</span></p>
+      <p class="note">Tủ đồ, nhật ký và ảnh của bạn được lưu riêng trên máy chủ của app, mở được trên mọi thiết bị khi bạn đăng nhập. Người khác không xem được, trừ những món bạn tự đăng lên Cộng đồng.</p>
+      <p class="note">Đang có: ${st.items.size} món đồ · ${st.ootd.size} ngày trong nhật ký · ${st.inspo.size} ảnh mẫu · ${st.looks.size} bộ phối.</p>
+      <form id="pfForm" class="row" style="align-items:end"><label class="fld" style="flex:1 1 200px;margin:0">Đổi tên hiển thị<input name="name" value="${esc(u.name)}" maxlength="60"></label><button class="btn sm ghost" type="submit">Lưu tên</button></form>
+      <div class="row" style="margin-top:16px">${u.role==='admin'?'<a class="btn gold" href="/admin">Trang quản trị</a>':''}<button class="btn ghost" id="accOut" type="button">Đăng xuất</button><button class="btn" id="accClose" type="button">Đóng</button></div></div>`;
+    $('#sheet').style.gridTemplateColumns='minmax(0,1fr)';$('#veil').hidden=false;$('#accClose').onclick=closeSheet;$('#accOut').onclick=logout;
+    $('#pfForm').onsubmit=async e=>{e.preventDefault();try{const d=await API('/api/auth',{method:'POST',body:JSON.stringify({a:'profile',name:e.target.name.value})});S.user=d.user;$('#mode').textContent='Tủ đồ của '+d.user.name;toast('Đã đổi tên')}catch(err){toast(err.message)}};return}
+  const cloud=S.mode==='cloud';
+  const where=cloud?`Tủ đồ này gắn với tài khoản Claude${S.who?' <b>'+esc(S.who)+'</b>':''} của bạn. Mỗi người mở app bằng tài khoản của mình sẽ có một tủ đồ riêng, nhật ký riêng; không ai khác xem được, kể cả người tạo app.`
+    :S.why==='viewer'?'Bạn đang mở app với quyền <b>chỉ xem</b>, nên tủ đồ chỉ lưu trên trình duyệt của máy này. Nhờ người chia sẻ app mời bạn với quyền <b>Contributor</b> (Người đóng góp) để tủ đồ được lưu vào tài khoản và mở được trên mọi thiết bị.'
+    :S.why==='signedout'?'Bạn chưa đăng nhập Claude, nên tủ đồ chỉ lưu trên trình duyệt này. Đăng nhập rồi mở lại app để có tủ đồ riêng theo tài khoản.'
+    :'App đang mở ngoài Claude, nên tủ đồ chỉ lưu trên trình duyệt này.';
+  $('#sheet').innerHTML=`<div style="grid-column:1/-1"><h2>Tài khoản &amp; tủ đồ riêng</h2><p>${where}</p>
+    <p class="note">Đang có: ${st.items.size} món đồ · ${st.ootd.size} ngày trong nhật ký · ${st.inspo.size} ảnh mẫu · ${st.looks.size} bộ phối.</p>
+    <h3>Mời bạn bè dùng app</h3><p class="note">Người tạo app bấm <b>Chia sẻ</b> ở góc trên, thêm người cần mời với quyền <b>Contributor</b>. Mỗi người đăng nhập bằng tài khoản Claude của họ sẽ tự có tủ đồ riêng, bắt đầu từ trống.</p>
+    <div class="row" style="margin-top:14px"><button class="btn" id="accClose" type="button">Đóng</button></div></div>`;
+  $('#sheet').style.gridTemplateColumns='minmax(0,1fr)';$('#veil').hidden=false;$('#accClose').onclick=()=>{closeSheet();$('#sheet').style.gridTemplateColumns=''}};
+
+/* ---------- community (website mode) ---------- */
+const COM={tab:'feed',posts:[],mine:[],loaded:false};
+const CONDS=['Mới, còn tag','Như mới','Đã dùng, còn đẹp','Có lỗi nhỏ'];
+const STAT={pending:'Chờ duyệt',approved:'Đang bán',rejected:'Chưa được duyệt',sold:'Đã bán'};
+async function loadCommunity(){if(S.mode!=='server')return;$('#comList').innerHTML='<p class="note"><span class="spin"></span> Đang tải…</p>';
+  try{const[f,m]=await Promise.all([API('/api/posts?scope=feed'),API('/api/posts?scope=mine')]);COM.posts=f.posts||[];COM.mine=m.posts||[];S.settings.communityOpen=!!f.communityOpen;
+    $('#newPost').hidden=!f.communityOpen&&S.user.role!=='admin';
+    $('#comNote').textContent=f.communityOpen?'Món bạn không mặc nữa có thể tìm chủ mới ở đây. Bài đăng sẽ hiện sau khi quản trị viên duyệt.':'Cộng đồng chưa mở. Khi quản trị viên mở, bạn sẽ đăng bán và xem đồ của mọi người tại đây.';
+    renderCommunity()}catch(e){$('#comList').innerHTML=`<p class="note err">${esc(e.message)}</p>`}}
+function renderCommunity(){const q=$('#comQ').value.trim().toLowerCase();const list=(COM.tab==='mine'?COM.mine:COM.posts).filter(p=>!q||[p.title,p.desc,p.size,p.price,p.cond,p.author].join(' ').toLowerCase().includes(q));
+  $('#comList').innerHTML=list.length?list.map(p=>`<article class="post"><div class="pic"><img src="${esc(imgUrl(p.img))}" alt="" loading="lazy"></div>
+    <div class="row" style="justify-content:space-between;gap:6px"><b>${esc(p.title)}</b>${COM.tab==='mine'||p.status==='sold'?`<span class="badge ${esc(p.status)}">${esc(STAT[p.status]||p.status)}</span>`:''}</div>
+    ${p.price?`<span class="price">${esc(p.price)}</span>`:''}<span class="pmeta">${esc([p.cond,p.size?'Size '+p.size:''].filter(Boolean).join(' · '))}</span>
+    ${p.desc?`<span class="pdesc">${esc(p.desc)}</span>`:''}${p.note?`<span class="pmeta err">Lý do: ${esc(p.note)}</span>`:''}
+    <span class="pmeta">Người bán: ${esc(p.author||'')}${p.contact?' · Liên hệ: '+esc(p.contact):''}</span>
+    ${p.mine&&p.status!=='sold'?`<div class="row">${p.status==='approved'?`<button class="btn sm ghost" data-sold="${esc(p.id)}">Đã bán</button>`:''}<button class="btn sm ghost" data-rmp="${esc(p.id)}">Gỡ bài</button></div>`:''}
+    ${!p.mine&&p.contact&&p.status!=='sold'?`<button class="btn sm ghost" data-copy="${esc(p.contact)}">Sao chép liên hệ</button>`:''}</article>`).join('')
+   :`<p class="note">${COM.tab==='mine'?'Bạn chưa đăng bài nào.':'Chưa có món nào đang bán.'}</p>`}
+$('#comTabs').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;COM.tab=b.dataset.c;for(const x of $('#comTabs').children)x.setAttribute('aria-pressed',x===b);renderCommunity()};
+$('#comQ').oninput=renderCommunity;
+$('#comList').onclick=async e=>{const c=e.target.closest('[data-copy]');if(c){try{await navigator.clipboard.writeText(c.dataset.copy);toast('Đã sao chép liên hệ')}catch{toast(c.dataset.copy)}return}
+  const sd=e.target.closest('[data-sold]'),rm=e.target.closest('[data-rmp]');const b=sd||rm;if(!b)return;
+  if(rm&&!rm.dataset.armed){rm.dataset.armed=1;rm.textContent='Bấm lần nữa để gỡ';return}
+  try{await API('/api/posts',{method:'POST',body:JSON.stringify({a:sd?'sold':'remove',id:(sd||rm).dataset[sd?'sold':'rmp']})});toast(sd?'Đã đánh dấu đã bán':'Đã gỡ bài');loadCommunity()}catch(err){toast(err.message)}};
+$('#newPost').onclick=()=>openPostForm(null);
+function openPostForm(itemId){if(!st.items.size){toast('Tủ đồ còn trống. Thêm món đồ trước rồi đăng bán nhé.');return}
+  let sel=itemId&&st.items.get(itemId)?itemId:null;let contact='';try{contact=localStorage.getItem('tudo-contact')||''}catch{}
+  const grid=q=>items().filter(i=>!q||match(i,q)).map(it=>`<button type="button" class="tag" data-pk="${esc(it.id)}" aria-pressed="${it.id===sel}"><span class="ph"><img src="${esc(imgUrl(it.img))}" alt="" loading="lazy"></span><span>${esc(it.name)}</span></button>`).join('');
+  $('#sheet').innerHTML=`<form id="postForm" style="grid-column:1/-1"><h2>Đăng bán món đồ</h2>
+    <label class="fld">Chọn món trong tủ<input id="pfQ" type="search" placeholder="Tìm món…"></label><div class="pickgrid" id="pfGrid">${grid('')}</div>
+    <label class="fld" style="margin-top:12px">Tên món<input name="title" maxlength="80" value="${esc(sel?st.items.get(sel).name:'')}"></label>
+    <div class="row" style="align-items:start"><label class="fld" style="flex:1 1 140px">Giá<input name="price" maxlength="40" placeholder="Ví dụ: 150k, thương lượng"></label>
+      <label class="fld" style="flex:1 1 100px">Size<input name="size" maxlength="20" placeholder="S, M, 38…"></label>
+      <label class="fld" style="flex:1 1 160px">Tình trạng<select name="cond">${CONDS.map((c,i)=>`<option${i===1?' selected':''}>${c}</option>`).join('')}</select></label></div>
+    <label class="fld">Mô tả<input name="desc" maxlength="600" placeholder="Chất liệu, số lần mặc, lý do pass…"></label>
+    <label class="fld">Cách liên hệ<input name="contact" maxlength="120" value="${esc(contact)}" placeholder="Zalo, số điện thoại hoặc Facebook"></label>
+    <p class="note">Bài đăng sẽ hiện trong Cộng đồng sau khi quản trị viên duyệt.</p>
+    <div class="row"><button class="btn" type="submit" id="pfGo">Gửi bài đăng</button><button class="btn ghost" type="button" id="pfClose">Hủy</button></div></form>`;
+  $('#sheet').style.gridTemplateColumns='minmax(0,1fr)';$('#veil').hidden=false;const f=$('#postForm');
+  $('#pfQ').oninput=e=>{$('#pfGrid').innerHTML=grid(e.target.value.trim().toLowerCase())};
+  $('#pfGrid').onclick=e=>{const b=e.target.closest('[data-pk]');if(!b)return;sel=b.dataset.pk;for(const x of $('#pfGrid').children)x.setAttribute('aria-pressed',x.dataset.pk===sel);if(!f.title.value)f.title.value=st.items.get(sel).name};
+  $('#pfClose').onclick=closeSheet;
+  f.onsubmit=async e=>{e.preventDefault();if(!sel){toast('Chọn món cần bán nhé.');return}const b=$('#pfGo');b.disabled=true;b.textContent='Đang gửi…';
+    try{const it=st.items.get(sel);const i=await loadImg(imgUrl(it.img));const c=newCanvas(i.naturalWidth,i.naturalHeight);c.getContext('2d').drawImage(i,0,0);const img=await putImage(await toBlob(c));
+      try{localStorage.setItem('tudo-contact',f.contact.value)}catch{}
+      const d=await API('/api/posts',{method:'POST',body:JSON.stringify({a:'create',title:f.title.value,price:f.price.value,size:f.size.value,cond:f.cond.value,desc:f.desc.value,contact:f.contact.value,cat:it.cat,img})});
+      closeSheet();toast(d.post.status==='pending'?'Đã gửi. Bài sẽ hiện khi được duyệt.':'Đã đăng bài');COM.tab='mine';for(const x of $('#comTabs').children)x.setAttribute('aria-pressed',x.dataset.c==='mine');show('community')}
+    catch(err){toast(err.message);b.disabled=false;b.textContent='Gửi bài đăng'}}}
+
+/* ---------- tabs ---------- */
+const views=['closet','room','ideas','diary','community'];
+function show(v){if(!views.includes(v))v='closet';for(const x of views)$('#v-'+x).hidden=x!==v;for(const b of document.querySelectorAll('.tabs button')){b.setAttribute('aria-selected',b.dataset.v===v);if(b.dataset.v===v){const t=b.parentElement;t.scrollLeft=b.offsetLeft-t.offsetLeft-(t.clientWidth-b.offsetWidth)/2}}
+  if(location.hash.slice(1)!==v)try{history.replaceState(null,'','#'+v)}catch{}if(v==='room')renderRoom();if(v==='diary')renderDiary();if(v==='community')loadCommunity()}
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b)show(b.dataset.v)};
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+function renderAll(){renderCloset();if(!$('#v-room').hidden)renderRoom();else renderLooks();if(!$('#v-diary').hidden)renderDiary();if(!$('#insp').hidden)renderInspList()}
+show(location.hash.slice(1));renderCloset();initStore();
+}
+</script>
+</body>
+</html>

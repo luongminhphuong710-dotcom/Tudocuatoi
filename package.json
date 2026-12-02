@@ -1,0 +1,16 @@
+{
+  "name": "tudo",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": {
+    "@vercel/blob": "2.9.0",
+    "@vercel/oidc": "5.0.0"
+  },
+  "devDependencies": {
+    "@imgly/background-removal": "1.4.5",
+    "@imgly/background-removal-data": "1.4.5",
+    "esbuild": "0.28.2"
+  },
+  "engines": { "node": ">=20" }
+}
