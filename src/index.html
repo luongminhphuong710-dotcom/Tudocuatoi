@@ -458,7 +458,7 @@ function parseReply(t){t=String(t||'').trim();try{return JSON.parse(t)}catch{}co
   const i=[t.indexOf('{'),t.indexOf('[')].filter(k=>k>=0).sort((a,b)=>a-b)[0],j=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));
   if(i!==undefined&&j>i){try{return JSON.parse(t.slice(i,j+1))}catch{}}throw{code:'invalid_json',text:t}}
 const serverAI={async json(prompt,opts={}){const images=[];for(const b of [].concat(opts.images||[])){const c=await fileToCanvas(b,1280);images.push(c.toDataURL('image/jpeg',.85))}
-    let r;try{r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompt,images,tier:opts.modelTier==='quick'?'quick':'default'}),signal:opts.signal})}
+    let r;try{r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompt,images,tier:'quick'}),signal:opts.signal})}
     catch(e){throw{code:e&&e.name==='AbortError'?'cancelled':'upstream_error'}}
     const d=await r.json().catch(()=>({}));if(!r.ok)throw{code:r.status===429?'rate_limited':r.status===401?'session_expired':'upstream_error',message:d.error};return parseReply(d.text)},
   async limits(){return{images:{maxCount:4}}}};
