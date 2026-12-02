@@ -203,7 +203,7 @@ details.pickMore{margin-top:12px}details.pickMore summary{cursor:pointer;font-we
       <h1>Tủ đồ của tôi</h1>
       <p class="sub">Chụp từng món, app tự tách nền và xếp vào đúng ngăn. Rồi phối đồ như chơi búp bê.</p>
     </div>
-    <button class="acct" id="mode" type="button" aria-label="Tài khoản và nơi lưu tủ đồ">Đang mở tủ…</button>
+    <div class="row" style="gap:8px;margin-bottom:10px"><a class="acct" id="adminLink" href="/admin" hidden style="margin:0;text-decoration:none;font-weight:600">Quản trị</a><button class="acct" id="mode" type="button" aria-label="Tài khoản và nơi lưu tủ đồ" style="margin:0">Đang mở tủ…</button></div>
   </div>
   <nav class="tabs" role="tablist">
     <button role="tab" data-v="closet" aria-selected="true">Tủ đồ</button>
@@ -492,7 +492,9 @@ async function afterLogin(){const u=S.user;if(!u)return showGate('login');
   $('#mode').textContent='Tủ đồ của '+(u.name||'bạn')+(u.role==='admin'?' · quản trị':'');
   S.downloads={async save({filename,data}){const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}};
   $('#dlLook').hidden=false;AI.s=serverAI;AI.img=true;AI.maxImg=4;AI.off=false;renderIdeasNote();
-  $('#tabCom').hidden=false;renderAll()}
+  $('#tabCom').hidden=false;renderAll();
+  if(u.role==='admin'){const a=$('#adminLink');a.hidden=false;
+    API('/api/admin?a=overview').then(d=>{const c=d.counts||{},n=(c.pendingUsers||0)+(c.pendingPosts||0)+(c.pendingResets||0);a.textContent=n?'Quản trị · '+n+' việc chờ':'Quản trị'}).catch(()=>{})}}
 async function initStore(){
   if(!window.claude){try{const me=await API('/api/auth?a=me');S.server=true;S.user=me.user;S.settings=me.settings||{};
       const rt=new URLSearchParams(location.search).get('reset');if(rt){S.resetToken=rt;showGate('reset');return}
